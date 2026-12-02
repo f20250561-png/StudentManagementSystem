@@ -7,6 +7,7 @@ import com.sms.services.StudentService;
 import com.sms.services.GradeService;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.*;
@@ -19,53 +20,66 @@ public class MarksPanel extends JPanel {
     private final GradeService gradeService = new GradeService();
 
     private final JTextField studentIdField = new JTextField(12);
+
     private final DefaultTableModel tableModel;
     private final JTable marksTable;
 
-    private final JLabel resultLabel = new JLabel("Enter a Student ID to view marks.");
+    private final JLabel resultLabel =
+            new JLabel("Enter a Student ID to view academic performance.");
+
     private final JLabel countLabel = new JLabel("0 subjects");
+    private final JLabel studentStatusLabel =
+            new JLabel("No student selected");
 
     private Integer currentStudentId = null;
-
-    private final Color NAVY = new Color(25, 42, 86);
-    private final Color BLUE = new Color(55, 110, 220);
-    private final Color BACKGROUND = new Color(245, 247, 251);
-    private final Color TEXT = new Color(45, 55, 72);
 
     public MarksPanel() {
 
         setLayout(new BorderLayout(20, 20));
-        setBackground(BACKGROUND);
-        setBorder(BorderFactory.createEmptyBorder(25, 30, 25, 30));
+        setBackground(BlueNovaTheme.BACKGROUND);
+        setBorder(new EmptyBorder(25, 28, 25, 28));
 
-        // Heading
+        // ======================================
+        // HEADER
+        // ======================================
+
         JPanel header = new JPanel(new BorderLayout());
         header.setOpaque(false);
 
+        JPanel headingText = new JPanel();
+        headingText.setOpaque(false);
+        headingText.setLayout(
+                new BoxLayout(headingText, BoxLayout.Y_AXIS)
+        );
+
         JLabel heading = new JLabel("Marks Management");
-        heading.setFont(new Font("Arial", Font.BOLD, 27));
-        heading.setForeground(NAVY);
+        heading.setFont(BlueNovaTheme.FONT_TITLE);
+        heading.setForeground(BlueNovaTheme.TEXT);
 
         JLabel subtitle = new JLabel(
-                "Manage student subject marks and academic performance"
+                "Manage subject marks and monitor academic performance."
         );
-        subtitle.setFont(new Font("Arial", Font.PLAIN, 13));
-        subtitle.setForeground(Color.GRAY);
+        subtitle.setFont(BlueNovaTheme.FONT_REGULAR);
+        subtitle.setForeground(BlueNovaTheme.MUTED);
 
-        JPanel headingText = new JPanel();
-        headingText.setLayout(new BoxLayout(headingText, BoxLayout.Y_AXIS));
-        headingText.setOpaque(false);
         headingText.add(heading);
-        headingText.add(Box.createVerticalStrut(5));
+        headingText.add(Box.createVerticalStrut(7));
         headingText.add(subtitle);
 
         header.add(headingText, BorderLayout.WEST);
+
         add(header, BorderLayout.NORTH);
 
-        // Table
+        // ======================================
+        // TABLE MODEL
+        // ======================================
+
         tableModel = new DefaultTableModel(
-                new String[]{"Subject Name", "Marks Obtained", "Maximum Marks"},
-                0
+                new String[]{
+                        "SUBJECT NAME",
+                        "MARKS OBTAINED",
+                        "MAXIMUM MARKS"
+                }, 0
         ) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -74,114 +88,178 @@ public class MarksPanel extends JPanel {
         };
 
         marksTable = new JTable(tableModel);
-        marksTable.setRowHeight(38);
-        marksTable.setFont(new Font("Arial", Font.PLAIN, 14));
-        marksTable.setSelectionBackground(new Color(220, 232, 255));
-        marksTable.setSelectionForeground(TEXT);
-        marksTable.setGridColor(new Color(235, 238, 243));
-        marksTable.setShowVerticalLines(false);
-        marksTable.setFillsViewportHeight(true);
 
-        marksTable.getTableHeader().setFont(
-                new Font("Arial", Font.BOLD, 13)
+        BlueNovaTheme.styleTable(marksTable);
+
+        marksTable.setSelectionMode(
+                ListSelectionModel.SINGLE_SELECTION
         );
-        marksTable.getTableHeader().setBackground(
-                new Color(238, 242, 248)
-        );
-        marksTable.getTableHeader().setForeground(NAVY);
-        marksTable.getTableHeader().setPreferredSize(new Dimension(0, 40));
+
+        marksTable.setAutoCreateRowSorter(true);
+
+        marksTable.getColumnModel().getColumn(0)
+                .setPreferredWidth(300);
+
+        marksTable.getColumnModel().getColumn(1)
+                .setPreferredWidth(150);
+
+        marksTable.getColumnModel().getColumn(2)
+                .setPreferredWidth(150);
 
         DefaultTableCellRenderer centerRenderer =
                 new DefaultTableCellRenderer();
-        centerRenderer.setHorizontalAlignment(SwingConstants.CENTER);
+
+        centerRenderer.setHorizontalAlignment(
+                SwingConstants.CENTER
+        );
 
         marksTable.getColumnModel().getColumn(1)
                 .setCellRenderer(centerRenderer);
+
         marksTable.getColumnModel().getColumn(2)
                 .setCellRenderer(centerRenderer);
 
         JScrollPane scrollPane = new JScrollPane(marksTable);
         scrollPane.setBorder(BorderFactory.createEmptyBorder());
-        scrollPane.getViewport().setBackground(Color.WHITE);
+        scrollPane.getViewport().setBackground(BlueNovaTheme.WHITE);
 
-        // Search panel
-        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 12));
-        searchPanel.setBackground(Color.WHITE);
-        searchPanel.setBorder(BorderFactory.createEmptyBorder(5, 8, 5, 8));
+        // ======================================
+        // STUDENT LOOKUP CARD
+        // ======================================
+
+        JPanel lookupCard = BlueNovaTheme.createCard(
+                new BorderLayout(15, 10)
+        );
+
+        JPanel lookupText = new JPanel();
+        lookupText.setOpaque(false);
+        lookupText.setLayout(
+                new BoxLayout(lookupText, BoxLayout.Y_AXIS)
+        );
+
+        JLabel lookupTitle = BlueNovaTheme.createSectionTitle(
+                "Find Student"
+        );
+
+        JLabel lookupSubtitle = BlueNovaTheme.createMutedLabel(
+                "Enter a student ID to load their subject marks."
+        );
+
+        lookupText.add(lookupTitle);
+        lookupText.add(Box.createVerticalStrut(5));
+        lookupText.add(lookupSubtitle);
+
+        JPanel lookupControls = new JPanel(
+                new FlowLayout(FlowLayout.LEFT, 10, 0)
+        );
+        lookupControls.setOpaque(false);
 
         JLabel idLabel = new JLabel("Student ID");
-        idLabel.setFont(new Font("Arial", Font.BOLD, 13));
-        idLabel.setForeground(TEXT);
+        idLabel.setFont(BlueNovaTheme.FONT_MEDIUM);
+        idLabel.setForeground(BlueNovaTheme.TEXT);
 
-        studentIdField.setFont(new Font("Arial", Font.PLAIN, 14));
-        studentIdField.setPreferredSize(new Dimension(160, 36));
+        BlueNovaTheme.styleTextField(studentIdField);
+        studentIdField.setToolTipText("Enter a valid student ID");
 
-        JButton loadButton = createButton("Load Marks", BLUE);
+        JButton loadButton = BlueNovaTheme.createButton("Load Marks");
 
-        searchPanel.add(idLabel);
-        searchPanel.add(studentIdField);
-        searchPanel.add(loadButton);
+        loadButton.addActionListener(e -> loadMarks());
+        studentIdField.addActionListener(e -> loadMarks());
 
-        // Table card
-        JPanel tableCard = new JPanel(new BorderLayout(0, 12));
-        tableCard.setBackground(Color.WHITE);
-        tableCard.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(230, 234, 240)),
-                BorderFactory.createEmptyBorder(18, 18, 18, 18)
-        ));
+        lookupControls.add(idLabel);
+        lookupControls.add(studentIdField);
+        lookupControls.add(loadButton);
 
-        JPanel tableHeader = new JPanel(new BorderLayout());
-        tableHeader.setOpaque(false);
+        lookupCard.add(lookupText, BorderLayout.NORTH);
+        lookupCard.add(lookupControls, BorderLayout.CENTER);
 
-        JLabel tableTitle = new JLabel("Subject Marks");
-        tableTitle.setFont(new Font("Arial", Font.BOLD, 17));
-        tableTitle.setForeground(NAVY);
+        // ======================================
+        // MARKS TABLE CARD
+        // ======================================
 
-        countLabel.setFont(new Font("Arial", Font.PLAIN, 12));
-        countLabel.setForeground(Color.GRAY);
+        JPanel tableCard = BlueNovaTheme.createCard(
+                new BorderLayout(0, 16)
+        );
 
-        tableHeader.add(tableTitle, BorderLayout.WEST);
-        tableHeader.add(countLabel, BorderLayout.EAST);
+        JPanel tableHeading = new JPanel(new BorderLayout());
+        tableHeading.setOpaque(false);
 
-        tableCard.add(tableHeader, BorderLayout.NORTH);
+        JPanel tableTitlePanel = new JPanel();
+        tableTitlePanel.setOpaque(false);
+        tableTitlePanel.setLayout(
+                new BoxLayout(tableTitlePanel, BoxLayout.Y_AXIS)
+        );
+
+        JLabel tableTitle = BlueNovaTheme.createSectionTitle(
+                "Subject Marks"
+        );
+
+        JLabel tableSubtitle = BlueNovaTheme.createMutedLabel(
+                "Recorded academic results for the selected student"
+        );
+
+        tableTitlePanel.add(tableTitle);
+        tableTitlePanel.add(Box.createVerticalStrut(5));
+        tableTitlePanel.add(tableSubtitle);
+
+        countLabel.setFont(BlueNovaTheme.FONT_MEDIUM);
+        countLabel.setForeground(BlueNovaTheme.BLUE_DARK);
+
+        tableHeading.add(tableTitlePanel, BorderLayout.WEST);
+        tableHeading.add(countLabel, BorderLayout.EAST);
+
+        tableCard.add(tableHeading, BorderLayout.NORTH);
         tableCard.add(scrollPane, BorderLayout.CENTER);
 
-        // Results panel
-        JPanel resultCard = new JPanel(new BorderLayout());
-        resultCard.setBackground(new Color(235, 242, 255));
-        resultCard.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(210, 225, 250)),
-                BorderFactory.createEmptyBorder(15, 18, 15, 18)
-        ));
+        // ======================================
+        // ACADEMIC PERFORMANCE CARD
+        // ======================================
 
-        JLabel resultHeading = new JLabel("Academic Performance");
-        resultHeading.setFont(new Font("Arial", Font.BOLD, 14));
-        resultHeading.setForeground(NAVY);
+        JPanel resultCard = BlueNovaTheme.createGradientPanel(
+        BlueNovaTheme.NAVY,
+        BlueNovaTheme.BLUE_DARK,
+        new BorderLayout(10, 8)
+);
 
-        resultLabel.setFont(new Font("Arial", Font.BOLD, 14));
-        resultLabel.setForeground(TEXT);
+        resultCard.setLayout(new BorderLayout(10, 8));
+        resultCard.setBorder(new EmptyBorder(20, 23, 20, 23));
+
+        JLabel resultHeading = new JLabel(
+                "ACADEMIC PERFORMANCE"
+        );
+
+        resultHeading.setFont(BlueNovaTheme.FONT_SMALL);
+        resultHeading.setForeground(
+                new Color(205, 222, 255)
+        );
+
+        resultLabel.setFont(BlueNovaTheme.FONT_HEADING);
+        resultLabel.setForeground(Color.WHITE);
 
         JPanel resultContent = new JPanel();
-        resultContent.setLayout(new BoxLayout(resultContent, BoxLayout.Y_AXIS));
         resultContent.setOpaque(false);
+        resultContent.setLayout(
+                new BoxLayout(resultContent, BoxLayout.Y_AXIS)
+        );
+
         resultContent.add(resultHeading);
-        resultContent.add(Box.createVerticalStrut(8));
+        resultContent.add(Box.createVerticalStrut(10));
         resultContent.add(resultLabel);
 
         resultCard.add(resultContent, BorderLayout.CENTER);
 
-        // Center layout
-        JPanel centerPanel = new JPanel(new BorderLayout(15, 15));
+        // ======================================
+        // CENTER LAYOUT
+        // ======================================
+
+        JPanel centerPanel = new JPanel(new BorderLayout(0, 16));
         centerPanel.setOpaque(false);
 
-        JPanel topContent = new JPanel(new BorderLayout());
-        topContent.setOpaque(false);
-        topContent.add(searchPanel, BorderLayout.CENTER);
+        centerPanel.add(lookupCard, BorderLayout.NORTH);
 
-        centerPanel.add(topContent, BorderLayout.NORTH);
-
-        JPanel mainContent = new JPanel(new BorderLayout(15, 15));
+        JPanel mainContent = new JPanel(new BorderLayout(0, 16));
         mainContent.setOpaque(false);
+
         mainContent.add(tableCard, BorderLayout.CENTER);
         mainContent.add(resultCard, BorderLayout.SOUTH);
 
@@ -189,25 +267,38 @@ public class MarksPanel extends JPanel {
 
         add(centerPanel, BorderLayout.CENTER);
 
-        // Action buttons
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
-        buttons.setOpaque(false);
+        // ======================================
+        // ACTION BAR
+        // ======================================
 
-        JButton addButton = createButton("Add Marks", BLUE);
-        JButton updateButton = createButton("Update Marks", NAVY);
-        JButton deleteButton = createButton("Delete Marks", new Color(190, 55, 65));
-        JButton refreshButton = createButton("Refresh", new Color(90, 100, 115));
+        JPanel actionBar = new JPanel(new BorderLayout());
+        actionBar.setOpaque(false);
 
-        buttons.add(addButton);
-        buttons.add(updateButton);
-        buttons.add(deleteButton);
-        buttons.add(refreshButton);
+        studentStatusLabel.setFont(BlueNovaTheme.FONT_REGULAR);
+        studentStatusLabel.setForeground(BlueNovaTheme.MUTED);
 
-        add(buttons, BorderLayout.SOUTH);
+        JPanel actionButtons = new JPanel(
+                new FlowLayout(FlowLayout.RIGHT, 10, 0)
+        );
+        actionButtons.setOpaque(false);
 
-        // Events
-        loadButton.addActionListener(e -> loadMarks());
-        studentIdField.addActionListener(e -> loadMarks());
+        JButton addButton = BlueNovaTheme.createButton(
+                "+ Add Marks"
+        );
+
+        JButton updateButton = BlueNovaTheme.createButton(
+                "Edit Marks",
+                new Color(20, 150, 125),
+                new Color(12, 120, 105)
+        );
+
+        JButton deleteButton = BlueNovaTheme.createButton(
+                "Delete",
+                new Color(220, 65, 85),
+                new Color(180, 45, 65)
+        );
+
+        JButton refreshButton = createSecondaryButton("Refresh");
 
         addButton.addActionListener(e -> addMarks());
         updateButton.addActionListener(e -> updateMarks());
@@ -215,27 +306,74 @@ public class MarksPanel extends JPanel {
 
         refreshButton.addActionListener(e -> {
             if (currentStudentId != null) {
-                studentIdField.setText(String.valueOf(currentStudentId));
+                studentIdField.setText(
+                        String.valueOf(currentStudentId)
+                );
+                loadMarks();
+            } else {
+                showError("Load a student before refreshing marks.");
             }
-            loadMarks();
+        });
+
+        actionButtons.add(addButton);
+        actionButtons.add(updateButton);
+        actionButtons.add(deleteButton);
+        actionButtons.add(refreshButton);
+
+        actionBar.add(studentStatusLabel, BorderLayout.WEST);
+        actionBar.add(actionButtons, BorderLayout.EAST);
+
+        add(actionBar, BorderLayout.SOUTH);
+
+        // ======================================
+        // TABLE SELECTION
+        // ======================================
+
+        marksTable.getSelectionModel().addListSelectionListener(e -> {
+
+            if (!e.getValueIsAdjusting()) {
+                // Selection is handled by the edit/delete actions.
+            }
         });
     }
 
-    private JButton createButton(String text, Color color) {
+    // ==========================================
+    // SECONDARY BUTTON
+    // ==========================================
+
+    private JButton createSecondaryButton(String text) {
+
         JButton button = new JButton(text);
-        button.setFont(new Font("Arial", Font.BOLD, 12));
-        button.setForeground(Color.WHITE);
-        button.setBackground(color);
+
+        button.setFont(BlueNovaTheme.FONT_MEDIUM);
+        button.setForeground(BlueNovaTheme.NAVY);
+        button.setBackground(BlueNovaTheme.WHITE);
         button.setFocusPainted(false);
-        button.setBorderPainted(false);
-        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        button.setPreferredSize(new Dimension(125, 38));
+        button.setCursor(
+                Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
+        );
+
+        button.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(
+                        BlueNovaTheme.BORDER, 1, true
+                ),
+                new EmptyBorder(10, 16, 10, 16)
+        ));
+
         return button;
     }
 
+    // ==========================================
+    // STUDENT VALIDATION
+    // ==========================================
+
     private boolean checkStudent() {
+
         try {
-            int id = Integer.parseInt(studentIdField.getText().trim());
+
+            int id = Integer.parseInt(
+                    studentIdField.getText().trim()
+            );
 
             if (id <= 0) {
                 showError("Student ID must be positive.");
@@ -248,18 +386,31 @@ public class MarksPanel extends JPanel {
             }
 
             currentStudentId = id;
+
+            studentStatusLabel.setText(
+                    "Viewing marks for Student ID: " + id
+            );
+
             return true;
 
-        } catch (NumberFormatException ex) {
+        } catch (NumberFormatException e) {
+
             showError("Please enter a valid Student ID.");
             return false;
-        } catch (Exception ex) {
-            showError("Could not verify student: " + ex.getMessage());
+
+        } catch (Exception e) {
+
+            showError("Could not verify student: " + e.getMessage());
             return false;
         }
     }
 
+    // ==========================================
+    // LOAD MARKS
+    // ==========================================
+
     private void loadMarks() {
+
         if (!checkStudent()) {
             return;
         }
@@ -267,10 +418,12 @@ public class MarksPanel extends JPanel {
         tableModel.setRowCount(0);
 
         try {
+
             List<Subject> subjects =
                     marksService.getMarksByStudent(currentStudentId);
 
             for (Subject subject : subjects) {
+
                 tableModel.addRow(new Object[]{
                         subject.getSubjectName(),
                         subject.getMarks(),
@@ -278,30 +431,47 @@ public class MarksPanel extends JPanel {
                 });
             }
 
-            countLabel.setText(subjects.size() + " subjects");
+            countLabel.setText(
+                    subjects.size() +
+                            (subjects.size() == 1 ? " subject" : " subjects")
+            );
 
             if (subjects.isEmpty()) {
-                resultLabel.setText("No marks recorded for this student yet.");
+
+                resultLabel.setText(
+                        "No marks recorded for this student yet."
+                );
+
                 return;
             }
 
+            // Existing grading logic is preserved.
             double percentage =
                     gradeService.calculatePercentage(subjects);
 
-            String grade = gradeService.calculateGrade(percentage);
-            String result = gradeService.getResult(percentage);
+            String grade =
+                    gradeService.calculateGrade(percentage);
+
+            String result =
+                    gradeService.getResult(percentage);
 
             resultLabel.setText(String.format(
-                    "Percentage: %.2f%%     Grade: %s     Result: %s",
+                    "Percentage: %.2f%%     |     Grade: %s     |     Result: %s",
                     percentage, grade, result
             ));
 
-        } catch (Exception ex) {
-            showError("Could not load marks: " + ex.getMessage());
+        } catch (Exception e) {
+
+            showError("Could not load marks: " + e.getMessage());
         }
     }
 
+    // ==========================================
+    // ADD MARKS
+    // ==========================================
+
     private void addMarks() {
+
         if (!checkStudent()) {
             return;
         }
@@ -309,14 +479,30 @@ public class MarksPanel extends JPanel {
         JTextField subjectField = new JTextField();
         JTextField marksField = new JTextField();
 
-        Object[] fields = {
-                "Subject Name:", subjectField,
-                "Marks (0-100):", marksField
-        };
+        BlueNovaTheme.styleTextField(subjectField);
+        BlueNovaTheme.styleTextField(marksField);
+
+        JPanel form = new JPanel(new GridLayout(2, 2, 12, 15));
+        form.setBackground(BlueNovaTheme.WHITE);
+        form.setBorder(new EmptyBorder(15, 15, 15, 15));
+
+        JLabel subjectLabel = new JLabel("Subject Name:");
+        JLabel marksLabel = new JLabel("Marks (0–100):");
+
+        subjectLabel.setFont(BlueNovaTheme.FONT_MEDIUM);
+        marksLabel.setFont(BlueNovaTheme.FONT_MEDIUM);
+
+        form.add(subjectLabel);
+        form.add(subjectField);
+        form.add(marksLabel);
+        form.add(marksField);
 
         int choice = JOptionPane.showConfirmDialog(
-                this, fields, "Add Marks",
-                JOptionPane.OK_CANCEL_OPTION
+                this,
+                form,
+                "Add Subject Marks",
+                JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.PLAIN_MESSAGE
         );
 
         if (choice != JOptionPane.OK_OPTION) {
@@ -324,8 +510,12 @@ public class MarksPanel extends JPanel {
         }
 
         try {
+
             String subjectName = subjectField.getText().trim();
-            double marks = Double.parseDouble(marksField.getText().trim());
+
+            double marks = Double.parseDouble(
+                    marksField.getText().trim()
+            );
 
             if (subjectName.isEmpty()) {
                 showError("Subject name cannot be empty.");
@@ -340,23 +530,35 @@ public class MarksPanel extends JPanel {
             Subject subject = new Subject(subjectName, marks);
 
             marksService.addMarks(currentStudentId, subject);
+
             loadMarks();
 
             JOptionPane.showMessageDialog(
-                    this, "Marks added successfully!"
+                    this,
+                    "Marks added successfully!",
+                    "Success",
+                    JOptionPane.INFORMATION_MESSAGE
             );
 
-        } catch (NumberFormatException ex) {
+        } catch (NumberFormatException e) {
+
             showError("Please enter valid numeric marks.");
-        } catch (Exception ex) {
-            showError("Could not add marks: " + ex.getMessage());
+
+        } catch (Exception e) {
+
+            showError("Could not add marks: " + e.getMessage());
         }
     }
 
-    private void updateMarks() {
-        int row = marksTable.getSelectedRow();
+    // ==========================================
+    // UPDATE MARKS
+    // ==========================================
 
-        if (row == -1) {
+    private void updateMarks() {
+
+        int selectedRow = marksTable.getSelectedRow();
+
+        if (selectedRow == -1) {
             showError("Please select a subject from the table.");
             return;
         }
@@ -365,12 +567,18 @@ public class MarksPanel extends JPanel {
             return;
         }
 
-        String subjectName = tableModel.getValueAt(row, 0).toString();
+        int modelRow = marksTable.convertRowIndexToModel(
+                selectedRow
+        );
+
+        String subjectName = tableModel.getValueAt(
+                modelRow, 0
+        ).toString();
 
         String input = JOptionPane.showInputDialog(
                 this,
                 "Enter new marks for " + subjectName + ":",
-                tableModel.getValueAt(row, 1).toString()
+                tableModel.getValueAt(modelRow, 1).toString()
         );
 
         if (input == null) {
@@ -378,6 +586,7 @@ public class MarksPanel extends JPanel {
         }
 
         try {
+
             double marks = Double.parseDouble(input.trim());
 
             if (marks < 0 || marks > 100) {
@@ -385,24 +594,40 @@ public class MarksPanel extends JPanel {
                 return;
             }
 
-            marksService.updateMarks(currentStudentId, subjectName, marks);
+            marksService.updateMarks(
+                    currentStudentId,
+                    subjectName,
+                    marks
+            );
+
             loadMarks();
 
             JOptionPane.showMessageDialog(
-                    this, "Marks updated successfully!"
+                    this,
+                    "Marks updated successfully!",
+                    "Success",
+                    JOptionPane.INFORMATION_MESSAGE
             );
 
-        } catch (NumberFormatException ex) {
+        } catch (NumberFormatException e) {
+
             showError("Please enter valid numeric marks.");
-        } catch (Exception ex) {
-            showError("Could not update marks: " + ex.getMessage());
+
+        } catch (Exception e) {
+
+            showError("Could not update marks: " + e.getMessage());
         }
     }
 
-    private void deleteMarks() {
-        int row = marksTable.getSelectedRow();
+    // ==========================================
+    // DELETE MARKS
+    // ==========================================
 
-        if (row == -1) {
+    private void deleteMarks() {
+
+        int selectedRow = marksTable.getSelectedRow();
+
+        if (selectedRow == -1) {
             showError("Please select a subject from the table.");
             return;
         }
@@ -411,13 +636,20 @@ public class MarksPanel extends JPanel {
             return;
         }
 
-        String subjectName = tableModel.getValueAt(row, 0).toString();
+        int modelRow = marksTable.convertRowIndexToModel(
+                selectedRow
+        );
+
+        String subjectName = tableModel.getValueAt(
+                modelRow, 0
+        ).toString();
 
         int confirmation = JOptionPane.showConfirmDialog(
                 this,
                 "Delete marks for " + subjectName + "?",
-                "Confirm Delete",
-                JOptionPane.YES_NO_OPTION
+                "Confirm Deletion",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
         );
 
         if (confirmation != JOptionPane.YES_OPTION) {
@@ -425,21 +657,38 @@ public class MarksPanel extends JPanel {
         }
 
         try {
-            marksService.deleteMarks(currentStudentId, subjectName);
+
+            marksService.deleteMarks(
+                    currentStudentId,
+                    subjectName
+            );
+
             loadMarks();
 
             JOptionPane.showMessageDialog(
-                    this, "Marks deleted successfully!"
+                    this,
+                    "Marks deleted successfully!",
+                    "Success",
+                    JOptionPane.INFORMATION_MESSAGE
             );
 
-        } catch (Exception ex) {
-            showError("Could not delete marks: " + ex.getMessage());
+        } catch (Exception e) {
+
+            showError("Could not delete marks: " + e.getMessage());
         }
     }
 
+    // ==========================================
+    // ERROR MESSAGE
+    // ==========================================
+
     private void showError(String message) {
+
         JOptionPane.showMessageDialog(
-                this, message, "Error", JOptionPane.ERROR_MESSAGE
+                this,
+                message,
+                "Blue Nova | Marks Management",
+                JOptionPane.ERROR_MESSAGE
         );
     }
 }

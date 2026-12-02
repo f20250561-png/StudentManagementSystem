@@ -18,17 +18,13 @@ public class StudentPanel extends JPanel {
     private DefaultTableModel tableModel;
     private JTextField searchField;
     private JLabel countLabel;
-
-    private final Color BACKGROUND = new Color(244, 247, 252);
-    private final Color BLUE = new Color(55, 115, 230);
-    private final Color DARK = new Color(35, 48, 68);
-    private final Color MUTED = new Color(120, 132, 150);
+    private JLabel selectedLabel;
 
     public StudentPanel() {
 
         setLayout(new BorderLayout(20, 20));
-        setBackground(BACKGROUND);
-        setBorder(new EmptyBorder(25, 25, 25, 25));
+        setBackground(BlueNovaTheme.BACKGROUND);
+        setBorder(new EmptyBorder(25, 28, 25, 28));
 
         createHeader();
         createTable();
@@ -37,68 +33,75 @@ public class StudentPanel extends JPanel {
         loadStudents();
     }
 
+    // ==========================================
+    // HEADER
+    // ==========================================
+
     private void createHeader() {
 
         JPanel header = new JPanel(new BorderLayout(15, 15));
-        header.setBackground(BACKGROUND);
+        header.setOpaque(false);
 
         JPanel titlePanel = new JPanel();
+        titlePanel.setOpaque(false);
         titlePanel.setLayout(new BoxLayout(titlePanel, BoxLayout.Y_AXIS));
-        titlePanel.setBackground(BACKGROUND);
 
         JLabel title = new JLabel("Student Management");
-        title.setFont(new Font("Arial", Font.BOLD, 28));
-        title.setForeground(DARK);
+        title.setFont(BlueNovaTheme.FONT_TITLE);
+        title.setForeground(BlueNovaTheme.TEXT);
 
         JLabel subtitle = new JLabel(
-                "Manage student information and academic records."
+                "Manage student profiles, academic information and records."
         );
-        subtitle.setFont(new Font("Arial", Font.PLAIN, 14));
-        subtitle.setForeground(MUTED);
-        subtitle.setBorder(new EmptyBorder(6, 0, 0, 0));
+        subtitle.setFont(BlueNovaTheme.FONT_REGULAR);
+        subtitle.setForeground(BlueNovaTheme.MUTED);
 
         titlePanel.add(title);
+        titlePanel.add(Box.createVerticalStrut(7));
         titlePanel.add(subtitle);
 
-        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
-        searchPanel.setBackground(Color.WHITE);
-        searchPanel.setBorder(new EmptyBorder(8, 10, 8, 10));
+        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 9, 5));
+        searchPanel.setOpaque(false);
 
-        JLabel searchLabel = new JLabel("Student ID");
-        searchLabel.setFont(new Font("Arial", Font.BOLD, 13));
-        searchLabel.setForeground(DARK);
+        searchField = new JTextField(13);
+        BlueNovaTheme.styleTextField(searchField);
+        searchField.setToolTipText("Enter student ID");
 
-        searchField = new JTextField(12);
-        searchField.putClientProperty("JComponent.roundRect", true);
-        searchField.setPreferredSize(new Dimension(150, 36));
-
-        JButton searchButton = new JButton("Search");
-        styleButton(searchButton, BLUE);
-
-        JButton refreshButton = new JButton("Refresh");
-        styleButton(refreshButton, new Color(90, 105, 125));
+        JButton searchButton = BlueNovaTheme.createButton("Search");
+        JButton refreshButton = createSecondaryButton("Refresh");
 
         searchButton.addActionListener(e -> searchStudent());
+
         refreshButton.addActionListener(e -> {
             searchField.setText("");
             loadStudents();
         });
 
-        searchPanel.add(searchLabel);
+        searchField.addActionListener(e -> searchStudent());
+
         searchPanel.add(searchField);
         searchPanel.add(searchButton);
         searchPanel.add(refreshButton);
 
-        header.add(titlePanel, BorderLayout.NORTH);
-        header.add(searchPanel, BorderLayout.SOUTH);
+        header.add(titlePanel, BorderLayout.WEST);
+        header.add(searchPanel, BorderLayout.EAST);
 
         add(header, BorderLayout.NORTH);
     }
 
+    // ==========================================
+    // STUDENT TABLE
+    // ==========================================
+
     private void createTable() {
 
         String[] columns = {
-                "ID", "Name", "Email", "Phone", "Course", "Marks"
+                "STUDENT ID",
+                "FULL NAME",
+                "EMAIL ADDRESS",
+                "PHONE",
+                "COURSE",
+                "MARKS"
         };
 
         tableModel = new DefaultTableModel(columns, 0) {
@@ -111,127 +114,164 @@ public class StudentPanel extends JPanel {
 
         studentTable = new JTable(tableModel);
 
-        studentTable.setRowHeight(42);
-        studentTable.setFont(new Font("Arial", Font.PLAIN, 13));
-        studentTable.setForeground(DARK);
-        studentTable.setBackground(Color.WHITE);
-        studentTable.setSelectionBackground(new Color(220, 234, 255));
-        studentTable.setSelectionForeground(DARK);
-        studentTable.setShowVerticalLines(false);
-        studentTable.setShowHorizontalLines(true);
-        studentTable.setGridColor(new Color(235, 239, 245));
-        studentTable.setIntercellSpacing(new Dimension(0, 1));
-        studentTable.setFillsViewportHeight(true);
-        studentTable.setAutoCreateRowSorter(true);
+        BlueNovaTheme.styleTable(studentTable);
 
-        studentTable.getTableHeader().setFont(
-                new Font("Arial", Font.BOLD, 13)
+        studentTable.setAutoCreateRowSorter(true);
+        studentTable.setSelectionMode(
+                ListSelectionModel.SINGLE_SELECTION
         );
-        studentTable.getTableHeader().setBackground(
-                new Color(235, 241, 250)
-        );
-        studentTable.getTableHeader().setForeground(DARK);
-        studentTable.getTableHeader().setPreferredSize(
-                new Dimension(0, 42)
-        );
-        studentTable.getTableHeader().setReorderingAllowed(false);
+
+        studentTable.getColumnModel().getColumn(0).setPreferredWidth(95);
+        studentTable.getColumnModel().getColumn(1).setPreferredWidth(160);
+        studentTable.getColumnModel().getColumn(2).setPreferredWidth(210);
+        studentTable.getColumnModel().getColumn(3).setPreferredWidth(120);
+        studentTable.getColumnModel().getColumn(4).setPreferredWidth(170);
+        studentTable.getColumnModel().getColumn(5).setPreferredWidth(80);
 
         JScrollPane scrollPane = new JScrollPane(studentTable);
         scrollPane.setBorder(BorderFactory.createEmptyBorder());
-        scrollPane.getViewport().setBackground(Color.WHITE);
+        scrollPane.getViewport().setBackground(BlueNovaTheme.WHITE);
 
-        JPanel tableCard = new JPanel(new BorderLayout());
-        tableCard.setBackground(Color.WHITE);
-        tableCard.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(
-                        new Color(230, 235, 243)
-                ),
-                new EmptyBorder(15, 15, 15, 15)
-        ));
+        JPanel card = BlueNovaTheme.createCard(new BorderLayout(0, 15));
 
-        JPanel tableHeading = new JPanel(new BorderLayout());
-        tableHeading.setBackground(Color.WHITE);
-        tableHeading.setBorder(new EmptyBorder(0, 0, 15, 0));
+        JPanel heading = new JPanel(new BorderLayout());
+        heading.setOpaque(false);
 
-        JLabel tableTitle = new JLabel("Student Records");
-        tableTitle.setFont(new Font("Arial", Font.BOLD, 17));
-        tableTitle.setForeground(DARK);
+        JPanel headingText = new JPanel();
+        headingText.setOpaque(false);
+        headingText.setLayout(new BoxLayout(headingText, BoxLayout.Y_AXIS));
+
+        JLabel tableTitle = BlueNovaTheme.createSectionTitle(
+                "Student Directory"
+        );
+
+        JLabel tableSubtitle = BlueNovaTheme.createMutedLabel(
+                "View and manage all registered students"
+        );
+
+        headingText.add(tableTitle);
+        headingText.add(Box.createVerticalStrut(5));
+        headingText.add(tableSubtitle);
 
         countLabel = new JLabel("0 students");
-        countLabel.setFont(new Font("Arial", Font.PLAIN, 12));
-        countLabel.setForeground(MUTED);
+        countLabel.setFont(BlueNovaTheme.FONT_MEDIUM);
+        countLabel.setForeground(BlueNovaTheme.BLUE_DARK);
 
-        tableHeading.add(tableTitle, BorderLayout.WEST);
-        tableHeading.add(countLabel, BorderLayout.EAST);
+        heading.add(headingText, BorderLayout.WEST);
+        heading.add(countLabel, BorderLayout.EAST);
 
-        tableCard.add(tableHeading, BorderLayout.NORTH);
-        tableCard.add(scrollPane, BorderLayout.CENTER);
+        card.add(heading, BorderLayout.NORTH);
+        card.add(scrollPane, BorderLayout.CENTER);
 
-        add(tableCard, BorderLayout.CENTER);
+        add(card, BorderLayout.CENTER);
+
+        studentTable.getSelectionModel().addListSelectionListener(e -> {
+
+            if (!e.getValueIsAdjusting()) {
+
+                boolean selected = studentTable.getSelectedRow() != -1;
+
+                selectedLabel.setText(
+                        selected ? "1 student selected" : "No student selected"
+                );
+            }
+        });
     }
+
+    // ==========================================
+    // ACTION BAR
+    // ==========================================
 
     private void createActionButtons() {
 
-        JPanel buttonPanel = new JPanel(
-                new FlowLayout(FlowLayout.RIGHT, 12, 5)
+        JPanel bottom = new JPanel(new BorderLayout());
+        bottom.setOpaque(false);
+
+        selectedLabel = BlueNovaTheme.createMutedLabel(
+                "No student selected"
         );
-        buttonPanel.setBackground(BACKGROUND);
 
-        JButton addButton = new JButton("+ Add Student");
-        JButton updateButton = new JButton("Update Student");
-        JButton deleteButton = new JButton("Delete Student");
+        JPanel buttons = new JPanel(
+                new FlowLayout(FlowLayout.RIGHT, 10, 0)
+        );
+        buttons.setOpaque(false);
 
-        styleButton(addButton, BLUE);
-        styleButton(updateButton, new Color(20, 150, 125));
-        styleButton(deleteButton, new Color(215, 75, 85));
+        JButton addButton = BlueNovaTheme.createButton("+ Add Student");
+
+        JButton updateButton = BlueNovaTheme.createButton(
+                "Edit Student",
+                new Color(20, 150, 125),
+                new Color(12, 120, 105)
+        );
+
+        JButton deleteButton = BlueNovaTheme.createButton(
+                "Delete",
+                new Color(220, 65, 85),
+                new Color(180, 45, 65)
+        );
 
         addButton.addActionListener(e -> addStudent());
         updateButton.addActionListener(e -> updateStudent());
         deleteButton.addActionListener(e -> deleteStudent());
 
-        buttonPanel.add(addButton);
-        buttonPanel.add(updateButton);
-        buttonPanel.add(deleteButton);
+        buttons.add(addButton);
+        buttons.add(updateButton);
+        buttons.add(deleteButton);
 
-        add(buttonPanel, BorderLayout.SOUTH);
+        bottom.add(selectedLabel, BorderLayout.WEST);
+        bottom.add(buttons, BorderLayout.EAST);
+
+        add(bottom, BorderLayout.SOUTH);
     }
 
-    private void styleButton(JButton button, Color color) {
+    // ==========================================
+    // SECONDARY BUTTON
+    // ==========================================
 
-        button.setFont(new Font("Arial", Font.BOLD, 13));
-        button.setForeground(Color.WHITE);
-        button.setBackground(color);
+    private JButton createSecondaryButton(String text) {
+
+        JButton button = new JButton(text);
+
+        button.setFont(BlueNovaTheme.FONT_MEDIUM);
+        button.setForeground(BlueNovaTheme.NAVY);
+        button.setBackground(BlueNovaTheme.WHITE);
         button.setFocusPainted(false);
-        button.setBorderPainted(false);
-        button.setOpaque(true);
         button.setCursor(
                 Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
         );
-        button.setBorder(new EmptyBorder(11, 18, 11, 18));
-        button.putClientProperty("JButton.buttonType", "roundRect");
-    }
 
-    private JPanel createFormPanel(
-            String[] labels, JTextField[] fields) {
-
-        JPanel panel = new JPanel(new GridLayout(
-                labels.length, 2, 12, 15
+        button.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(
+                        BlueNovaTheme.BORDER, 1, true
+                ),
+                new EmptyBorder(10, 16, 10, 16)
         ));
 
-        panel.setBackground(Color.WHITE);
-        panel.setBorder(new EmptyBorder(15, 15, 15, 15));
+        return button;
+    }
+
+    // ==========================================
+    // FORM DESIGN
+    // ==========================================
+
+    private JPanel createFormPanel(
+            String[] labels,
+            JTextField[] fields) {
+
+        JPanel panel = new JPanel(new GridLayout(
+                labels.length, 2, 15, 15
+        ));
+
+        panel.setBackground(BlueNovaTheme.WHITE);
+        panel.setBorder(new EmptyBorder(18, 18, 18, 18));
 
         for (int i = 0; i < labels.length; i++) {
 
             JLabel label = new JLabel(labels[i]);
-            label.setFont(new Font("Arial", Font.BOLD, 13));
-            label.setForeground(DARK);
+            label.setFont(BlueNovaTheme.FONT_MEDIUM);
+            label.setForeground(BlueNovaTheme.TEXT);
 
-            fields[i].putClientProperty(
-                    "JComponent.roundRect", true
-            );
-
-            fields[i].setPreferredSize(new Dimension(220, 36));
+            BlueNovaTheme.styleTextField(fields[i]);
 
             panel.add(label);
             panel.add(fields[i]);
@@ -239,6 +279,10 @@ public class StudentPanel extends JPanel {
 
         return panel;
     }
+
+    // ==========================================
+    // LOAD STUDENTS
+    // ==========================================
 
     private void loadStudents() {
 
@@ -250,24 +294,39 @@ public class StudentPanel extends JPanel {
 
             for (Student student : students) {
 
-                tableModel.addRow(new Object[]{
-                        student.getId(),
-                        student.getName(),
-                        student.getEmail(),
-                        student.getPhone(),
-                        student.getCourse(),
-                        student.getMarks()
-                });
+                addStudentRow(student);
             }
 
-            countLabel.setText(
-                    students.size() + " student(s)"
-            );
+            updateCount(students.size());
 
         } catch (Exception e) {
+
             showError("Could not load students: " + e.getMessage());
         }
     }
+
+    private void addStudentRow(Student student) {
+
+        tableModel.addRow(new Object[]{
+                student.getId(),
+                student.getName(),
+                student.getEmail(),
+                student.getPhone(),
+                student.getCourse(),
+                student.getMarks()
+        });
+    }
+
+    private void updateCount(int count) {
+
+        countLabel.setText(
+                count + (count == 1 ? " student" : " students")
+        );
+    }
+
+    // ==========================================
+    // ADD STUDENT
+    // ==========================================
 
     private void addStudent() {
 
@@ -286,8 +345,8 @@ public class StudentPanel extends JPanel {
         String[] labels = {
                 "Student ID:",
                 "Full Name:",
-                "Email:",
-                "Phone:",
+                "Email Address:",
+                "Phone Number:",
                 "Course:",
                 "Marks (0-100):"
         };
@@ -309,10 +368,12 @@ public class StudentPanel extends JPanel {
         try {
 
             int id = Integer.parseInt(idField.getText().trim());
+
             String name = nameField.getText().trim();
             String email = emailField.getText().trim();
             String phone = phoneField.getText().trim();
             String course = courseField.getText().trim();
+
             double marks = Double.parseDouble(
                     marksField.getText().trim()
             );
@@ -321,7 +382,7 @@ public class StudentPanel extends JPanel {
                     || phone.isEmpty() || course.isEmpty()) {
 
                 throw new IllegalArgumentException(
-                        "Please fill in all fields correctly."
+                        "Please complete all fields correctly."
                 );
             }
 
@@ -341,21 +402,29 @@ public class StudentPanel extends JPanel {
                 loadStudents();
 
             } else {
+
                 showError(
                         "Could not add student. The ID may already exist."
                 );
             }
 
         } catch (NumberFormatException e) {
+
             showError("Student ID and marks must be valid numbers.");
 
         } catch (IllegalArgumentException e) {
+
             showError(e.getMessage());
 
         } catch (Exception e) {
+
             showError("Could not add student: " + e.getMessage());
         }
     }
+
+    // ==========================================
+    // SEARCH STUDENT
+    // ==========================================
 
     private void searchStudent() {
 
@@ -371,42 +440,40 @@ public class StudentPanel extends JPanel {
 
             if (student != null) {
 
-                tableModel.addRow(new Object[]{
-                        student.getId(),
-                        student.getName(),
-                        student.getEmail(),
-                        student.getPhone(),
-                        student.getCourse(),
-                        student.getMarks()
-                });
-
-                countLabel.setText("1 student found");
+                addStudentRow(student);
+                updateCount(1);
 
             } else {
 
-                countLabel.setText("0 students");
-
+                updateCount(0);
                 showError("Student not found.");
             }
 
         } catch (NumberFormatException e) {
+
             showError("Enter a valid student ID.");
 
         } catch (Exception e) {
+
             showError("Search failed: " + e.getMessage());
         }
     }
+
+    // ==========================================
+    // UPDATE STUDENT
+    // ==========================================
 
     private void updateStudent() {
 
         int row = studentTable.getSelectedRow();
 
         if (row == -1) {
-            showError("Please select a student from the table first.");
+            showError("Please select a student first.");
             return;
         }
 
         int modelRow = studentTable.convertRowIndexToModel(row);
+
         int id = ((Number) tableModel.getValueAt(
                 modelRow, 0
         )).intValue();
@@ -436,8 +503,8 @@ public class StudentPanel extends JPanel {
 
             String[] labels = {
                     "Full Name:",
-                    "Email:",
-                    "Phone:",
+                    "Email Address:",
+                    "Phone Number:",
                     "Course:",
                     "Marks (0-100):"
             };
@@ -447,7 +514,7 @@ public class StudentPanel extends JPanel {
             int option = JOptionPane.showConfirmDialog(
                     this,
                     form,
-                    "Update Student",
+                    "Edit Student — ID " + id,
                     JOptionPane.OK_CANCEL_OPTION,
                     JOptionPane.PLAIN_MESSAGE
             );
@@ -460,6 +527,7 @@ public class StudentPanel extends JPanel {
             String email = emailField.getText().trim();
             String phone = phoneField.getText().trim();
             String course = courseField.getText().trim();
+
             double marks = Double.parseDouble(
                     marksField.getText().trim()
             );
@@ -488,18 +556,29 @@ public class StudentPanel extends JPanel {
                 );
 
                 loadStudents();
+
+            } else {
+
+                showError("Could not update student.");
             }
 
         } catch (NumberFormatException e) {
+
             showError("Marks must be a valid number.");
 
         } catch (IllegalArgumentException e) {
+
             showError(e.getMessage());
 
         } catch (Exception e) {
+
             showError("Could not update student: " + e.getMessage());
         }
     }
+
+    // ==========================================
+    // DELETE STUDENT
+    // ==========================================
 
     private void deleteStudent() {
 
@@ -511,14 +590,20 @@ public class StudentPanel extends JPanel {
         }
 
         int modelRow = studentTable.convertRowIndexToModel(row);
+
         int id = ((Number) tableModel.getValueAt(
                 modelRow, 0
         )).intValue();
 
+        String name = String.valueOf(
+                tableModel.getValueAt(modelRow, 1)
+        );
+
         int confirmation = JOptionPane.showConfirmDialog(
                 this,
-                "Are you sure you want to delete this student?",
-                "Confirm Delete",
+                "Delete " + name + " (ID: " + id + ")?\n\n"
+                        + "This action cannot be undone.",
+                "Confirm Student Deletion",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE
         );
@@ -539,21 +624,27 @@ public class StudentPanel extends JPanel {
                     loadStudents();
 
                 } else {
+
                     showError("Could not delete student.");
                 }
 
             } catch (Exception e) {
+
                 showError("Delete failed: " + e.getMessage());
             }
         }
     }
+
+    // ==========================================
+    // ERROR MESSAGE
+    // ==========================================
 
     private void showError(String message) {
 
         JOptionPane.showMessageDialog(
                 this,
                 message,
-                "Student Management",
+                "Blue Nova | Student Management",
                 JOptionPane.ERROR_MESSAGE
         );
     }

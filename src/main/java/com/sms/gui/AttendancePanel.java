@@ -10,19 +10,18 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 
 public class AttendancePanel extends JPanel {
 
-    private final Color BACKGROUND = new Color(244, 247, 252);
-    private final Color BLUE = new Color(55, 115, 230);
-    private final Color TEXT = new Color(35, 48, 68);
-    private final Color MUTED = new Color(120, 132, 150);
-
     private JTextField studentIdField;
     private JTextField dateField;
     private JComboBox<String> statusBox;
+
     private JLabel percentageLabel;
+    private JLabel attendanceDescription;
+    private JLabel historyCountLabel;
 
     private JTable attendanceTable;
     private DefaultTableModel tableModel;
@@ -30,46 +29,80 @@ public class AttendancePanel extends JPanel {
     private final AttendanceService attendanceService =
             new AttendanceService();
 
+    private final StudentService studentService =
+            new StudentService();
+
     public AttendancePanel() {
 
         setLayout(new BorderLayout(20, 20));
-        setBackground(BACKGROUND);
+        setBackground(BlueNovaTheme.BACKGROUND);
         setBorder(new EmptyBorder(25, 30, 25, 30));
 
         add(createHeader(), BorderLayout.NORTH);
         add(createMainContent(), BorderLayout.CENTER);
     }
 
+    // --------------------------------------------------
+    // HEADER
+    // --------------------------------------------------
+
     private JPanel createHeader() {
 
-        JPanel header = new JPanel();
-        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
-        header.setBackground(BACKGROUND);
+        JPanel header = BlueNovaTheme.createGradientPanel(
+                BlueNovaTheme.NAVY,
+                BlueNovaTheme.BLUE_DARK,
+                new BorderLayout(10, 8)
+        );
 
-        JLabel title = new JLabel("Attendance Management");
-        title.setFont(new Font("Arial", Font.BOLD, 28));
-        title.setForeground(TEXT);
+        header.setBorder(new EmptyBorder(22, 25, 22, 25));
+
+        JPanel textPanel = new JPanel();
+        textPanel.setOpaque(false);
+        textPanel.setLayout(new BoxLayout(
+                textPanel, BoxLayout.Y_AXIS
+        ));
+
+        JLabel title = new JLabel("Attendance Command Center");
+        title.setFont(new Font("Segoe UI", Font.BOLD, 25));
+        title.setForeground(Color.WHITE);
 
         JLabel subtitle = new JLabel(
-                "Record and monitor student attendance."
+                "Track attendance, manage daily records and monitor student participation"
         );
-        subtitle.setFont(new Font("Arial", Font.PLAIN, 14));
-        subtitle.setForeground(MUTED);
+        subtitle.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        subtitle.setForeground(new Color(220, 232, 255));
 
-        header.add(title);
-        header.add(Box.createVerticalStrut(7));
-        header.add(subtitle);
+        textPanel.add(title);
+        textPanel.add(Box.createVerticalStrut(6));
+        textPanel.add(subtitle);
+
+        JLabel badge = new JLabel("LIVE RECORDS");
+        badge.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        badge.setForeground(Color.WHITE);
+        badge.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(
+                        new Color(255, 255, 255, 100)
+                ),
+                new EmptyBorder(9, 13, 9, 13)
+        ));
+
+        header.add(textPanel, BorderLayout.CENTER);
+        header.add(badge, BorderLayout.EAST);
 
         return header;
     }
 
+    // --------------------------------------------------
+    // MAIN CONTENT
+    // --------------------------------------------------
+
     private JPanel createMainContent() {
 
-        JPanel main = new JPanel(new BorderLayout(15, 15));
-        main.setBackground(BACKGROUND);
+        JPanel main = new JPanel(new BorderLayout(18, 18));
+        main.setOpaque(false);
 
-        JPanel top = new JPanel(new BorderLayout(15, 15));
-        top.setBackground(BACKGROUND);
+        JPanel top = new JPanel(new BorderLayout(18, 0));
+        top.setOpaque(false);
 
         top.add(createFormCard(), BorderLayout.CENTER);
         top.add(createPercentageCard(), BorderLayout.EAST);
@@ -80,170 +113,283 @@ public class AttendancePanel extends JPanel {
         return main;
     }
 
+    // --------------------------------------------------
+    // ATTENDANCE FORM
+    // --------------------------------------------------
+
     private JPanel createFormCard() {
 
-        JPanel card = new JPanel(new GridBagLayout());
-        card.setBackground(Color.WHITE);
-        card.setBorder(new EmptyBorder(18, 20, 18, 20));
+        JPanel card = createWhiteCard();
+        card.setLayout(new BorderLayout(0, 18));
+        card.setBorder(new EmptyBorder(20, 22, 20, 22));
 
-        GridBagConstraints c = new GridBagConstraints();
-        c.insets = new Insets(6, 7, 6, 7);
-        c.fill = GridBagConstraints.HORIZONTAL;
+        JPanel headingPanel = new JPanel();
+        headingPanel.setOpaque(false);
+        headingPanel.setLayout(new BoxLayout(
+                headingPanel, BoxLayout.Y_AXIS
+        ));
 
-        JLabel heading = new JLabel("Mark Attendance");
-        heading.setFont(new Font("Arial", Font.BOLD, 17));
-        heading.setForeground(TEXT);
+        JLabel heading = new JLabel("Mark Student Attendance");
+        heading.setFont(new Font("Segoe UI", Font.BOLD, 17));
+        heading.setForeground(BlueNovaTheme.NAVY);
 
-        c.gridx = 0;
-        c.gridy = 0;
-        c.gridwidth = 4;
-        card.add(heading, c);
+        JLabel subtitle = new JLabel(
+                "Record a student's attendance for a selected date"
+        );
+        subtitle.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        subtitle.setForeground(BlueNovaTheme.MUTED);
 
-        c.gridwidth = 1;
+        headingPanel.add(heading);
+        headingPanel.add(Box.createVerticalStrut(5));
+        headingPanel.add(subtitle);
 
-        studentIdField = new JTextField(9);
-        dateField = new JTextField(LocalDate.now().toString(), 10);
+        JPanel fields = new JPanel(new GridLayout(1, 3, 14, 0));
+        fields.setOpaque(false);
+
+        studentIdField = new JTextField();
+        dateField = new JTextField(LocalDate.now().toString());
+
         statusBox = new JComboBox<>(
                 new String[]{"PRESENT", "ABSENT"}
         );
 
-        addFormField(card, c, "Student ID", studentIdField, 0);
-        addFormField(card, c, "Date (YYYY-MM-DD)", dateField, 1);
-        addFormField(card, c, "Status", statusBox, 2);
+        BlueNovaTheme.styleTextField(studentIdField);
+        BlueNovaTheme.styleTextField(dateField);
+        BlueNovaTheme.styleComboBox(statusBox);
 
-        JButton markButton = createButton("MARK ATTENDANCE", BLUE);
-        markButton.addActionListener(e -> markAttendance());
+        fields.add(createFieldWrapper(
+                "STUDENT ID",
+                studentIdField
+        ));
 
-        JButton refreshButton = createButton(
-                "REFRESH HISTORY", new Color(20, 150, 125)
+        fields.add(createFieldWrapper(
+                "ATTENDANCE DATE",
+                dateField
+        ));
+
+        fields.add(createFieldWrapper(
+                "ATTENDANCE STATUS",
+                statusBox
+        ));
+
+        JPanel actions = new JPanel(new FlowLayout(
+                FlowLayout.LEFT, 10, 0
+        ));
+        actions.setOpaque(false);
+
+        JButton markButton = BlueNovaTheme.createButton(
+                "Mark Attendance",
+                BlueNovaTheme.BLUE,
+                BlueNovaTheme.BLUE_DARK
         );
+
+        JButton refreshButton = BlueNovaTheme.createButton(
+                "Refresh History",
+                BlueNovaTheme.NAVY_LIGHT,
+                BlueNovaTheme.NAVY
+        );
+
+        markButton.setPreferredSize(new Dimension(175, 40));
+        refreshButton.setPreferredSize(new Dimension(170, 40));
+
+        markButton.addActionListener(e -> markAttendance());
         refreshButton.addActionListener(e -> loadHistory());
 
-        c.gridx = 0;
-        c.gridy = 4;
-        c.gridwidth = 2;
-        card.add(markButton, c);
+        actions.add(markButton);
+        actions.add(refreshButton);
 
-        c.gridx = 2;
-        c.gridwidth = 2;
-        card.add(refreshButton, c);
+        JPanel content = new JPanel(new BorderLayout(0, 18));
+        content.setOpaque(false);
+        content.add(fields, BorderLayout.CENTER);
+        content.add(actions, BorderLayout.SOUTH);
+
+        card.add(headingPanel, BorderLayout.NORTH);
+        card.add(content, BorderLayout.CENTER);
 
         return card;
     }
 
-    private void addFormField(
-            JPanel card,
-            GridBagConstraints c,
+    // --------------------------------------------------
+    // FORM FIELD WRAPPER
+    // --------------------------------------------------
+
+    private JPanel createFieldWrapper(
             String label,
-            JComponent field,
-            int column) {
+            JComponent field
+    ) {
 
         JPanel wrapper = new JPanel();
-        wrapper.setLayout(new BoxLayout(wrapper, BoxLayout.Y_AXIS));
-        wrapper.setBackground(Color.WHITE);
+        wrapper.setOpaque(false);
+        wrapper.setLayout(new BoxLayout(
+                wrapper, BoxLayout.Y_AXIS
+        ));
 
         JLabel fieldLabel = new JLabel(label);
-        fieldLabel.setFont(new Font("Arial", Font.BOLD, 11));
-        fieldLabel.setForeground(MUTED);
+        fieldLabel.setFont(new Font("Segoe UI", Font.BOLD, 10));
+        fieldLabel.setForeground(BlueNovaTheme.MUTED);
 
-        field.setFont(new Font("Arial", Font.PLAIN, 13));
-        field.setPreferredSize(new Dimension(120, 34));
+        field.setPreferredSize(new Dimension(130, 39));
+        field.setMaximumSize(new Dimension(Integer.MAX_VALUE, 39));
+        field.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         wrapper.add(fieldLabel);
-        wrapper.add(Box.createVerticalStrut(7));
+        wrapper.add(Box.createVerticalStrut(8));
         wrapper.add(field);
 
-        c.gridx = column;
-        c.gridy = 2;
-        c.gridwidth = 1;
-
-        card.add(wrapper, c);
+        return wrapper;
     }
+
+    // --------------------------------------------------
+    // ATTENDANCE PERCENTAGE CARD
+    // --------------------------------------------------
 
     private JPanel createPercentageCard() {
 
-        JPanel card = new JPanel();
-        card.setPreferredSize(new Dimension(190, 150));
-        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-        card.setBackground(Color.WHITE);
-        card.setBorder(new EmptyBorder(20, 18, 20, 18));
+        JPanel card = BlueNovaTheme.createGradientPanel(
+                BlueNovaTheme.NAVY,
+                BlueNovaTheme.BLUE_DARK,
+                new BorderLayout()
+        );
 
-        JLabel heading = new JLabel("ATTENDANCE");
-        heading.setFont(new Font("Arial", Font.BOLD, 11));
-        heading.setForeground(MUTED);
-        heading.setAlignmentX(Component.LEFT_ALIGNMENT);
+        card.setPreferredSize(new Dimension(205, 190));
+        card.setMinimumSize(new Dimension(190, 170));
+        card.setBorder(new EmptyBorder(22, 20, 22, 20));
+
+        JPanel content = new JPanel();
+        content.setOpaque(false);
+        content.setLayout(new BoxLayout(
+                content, BoxLayout.Y_AXIS
+        ));
+
+        JLabel heading = new JLabel("ATTENDANCE RATE");
+        heading.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        heading.setForeground(new Color(215, 230, 255));
 
         percentageLabel = new JLabel("--%");
-        percentageLabel.setFont(new Font("Arial", Font.BOLD, 30));
-        percentageLabel.setForeground(BLUE);
-        percentageLabel.setBorder(new EmptyBorder(15, 0, 8, 0));
-        percentageLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        percentageLabel.setFont(new Font("Segoe UI", Font.BOLD, 34));
+        percentageLabel.setForeground(Color.WHITE);
+        percentageLabel.setBorder(new EmptyBorder(17, 0, 9, 0));
 
-        JLabel description = new JLabel("Selected student");
-        description.setFont(new Font("Arial", Font.PLAIN, 11));
-        description.setForeground(MUTED);
-        description.setAlignmentX(Component.LEFT_ALIGNMENT);
+        attendanceDescription = new JLabel(
+                "Selected student"
+        );
+        attendanceDescription.setFont(
+                new Font("Segoe UI", Font.PLAIN, 11)
+        );
+        attendanceDescription.setForeground(
+                new Color(215, 230, 255)
+        );
 
-        card.add(heading);
-        card.add(percentageLabel);
-        card.add(description);
+        JLabel divider = new JLabel(
+                "━━━━━━━━━━━━━━━━━━━━"
+        );
+        divider.setForeground(
+                new Color(255, 255, 255, 100)
+        );
+
+        content.add(heading);
+        content.add(percentageLabel);
+        content.add(divider);
+        content.add(Box.createVerticalStrut(10));
+        content.add(attendanceDescription);
+
+        card.add(content, BorderLayout.CENTER);
 
         return card;
     }
 
+    // --------------------------------------------------
+    // HISTORY TABLE
+    // --------------------------------------------------
+
     private JPanel createHistoryCard() {
 
-        JPanel card = new JPanel(new BorderLayout(10, 12));
-        card.setBackground(Color.WHITE);
-        card.setBorder(new EmptyBorder(18, 18, 18, 18));
+        JPanel card = createWhiteCard();
+        card.setLayout(new BorderLayout(0, 15));
+        card.setBorder(new EmptyBorder(20, 22, 20, 22));
 
-        JLabel heading = new JLabel("Attendance History");
-        heading.setFont(new Font("Arial", Font.BOLD, 17));
-        heading.setForeground(TEXT);
+        JPanel header = new JPanel(new BorderLayout());
+        header.setOpaque(false);
+
+        JPanel titlePanel = new JPanel();
+        titlePanel.setOpaque(false);
+        titlePanel.setLayout(new BoxLayout(
+                titlePanel, BoxLayout.Y_AXIS
+        ));
+
+        JLabel title = new JLabel("Attendance History");
+        title.setFont(new Font("Segoe UI", Font.BOLD, 17));
+        title.setForeground(BlueNovaTheme.NAVY);
+
+        JLabel subtitle = new JLabel(
+                "Daily attendance records for the selected student"
+        );
+        subtitle.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        subtitle.setForeground(BlueNovaTheme.MUTED);
+
+        titlePanel.add(title);
+        titlePanel.add(Box.createVerticalStrut(5));
+        titlePanel.add(subtitle);
+
+        historyCountLabel = new JLabel("0 RECORDS");
+        historyCountLabel.setFont(
+                new Font("Segoe UI", Font.BOLD, 11)
+        );
+        historyCountLabel.setForeground(BlueNovaTheme.BLUE);
+
+        header.add(titlePanel, BorderLayout.WEST);
+        header.add(historyCountLabel, BorderLayout.EAST);
 
         tableModel = new DefaultTableModel(
-                new String[]{"Date", "Status"}, 0
+                new String[]{"ATTENDANCE DATE", "STATUS"}, 0
         ) {
             @Override
-            public boolean isCellEditable(int row, int column) {
+            public boolean isCellEditable(
+                    int row, int column
+            ) {
                 return false;
             }
         };
 
         attendanceTable = new JTable(tableModel);
-        attendanceTable.setRowHeight(32);
-        attendanceTable.setFont(new Font("Arial", Font.PLAIN, 13));
-        attendanceTable.getTableHeader().setFont(
-                new Font("Arial", Font.BOLD, 12)
+
+        BlueNovaTheme.styleTable(attendanceTable);
+
+        attendanceTable.setRowHeight(38);
+        attendanceTable.setSelectionMode(
+                ListSelectionModel.SINGLE_SELECTION
         );
+        attendanceTable.setAutoCreateRowSorter(true);
 
         JScrollPane scrollPane = new JScrollPane(attendanceTable);
-        scrollPane.setBorder(
-                BorderFactory.createLineBorder(
-                        new Color(230, 234, 240)
-                )
-        );
+        scrollPane.setBorder(BorderFactory.createLineBorder(
+                BlueNovaTheme.BORDER
+        ));
 
-        card.add(heading, BorderLayout.NORTH);
+        card.add(header, BorderLayout.NORTH);
         card.add(scrollPane, BorderLayout.CENTER);
 
         return card;
     }
 
-    private JButton createButton(String text, Color color) {
+    // --------------------------------------------------
+    // WHITE CARD HELPER
+    // --------------------------------------------------
 
-        JButton button = new JButton(text);
-        button.setFont(new Font("Arial", Font.BOLD, 11));
-        button.setForeground(Color.WHITE);
-        button.setBackground(color);
-        button.setFocusPainted(false);
-        button.setBorderPainted(false);
-        button.setCursor(
-                Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
-        );
+    private JPanel createWhiteCard() {
 
-        return button;
+        JPanel card = new JPanel();
+        card.setBackground(Color.WHITE);
+        card.setBorder(BorderFactory.createLineBorder(
+                BlueNovaTheme.BORDER
+        ));
+
+        return card;
     }
+
+    // --------------------------------------------------
+    // MARK ATTENDANCE
+    // --------------------------------------------------
 
     private void markAttendance() {
 
@@ -253,23 +399,32 @@ public class AttendancePanel extends JPanel {
                     studentIdField.getText().trim()
             );
 
+            if (studentId <= 0) {
+                showMessage(
+                        "Student ID must be positive.",
+                        "Invalid Student",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
             LocalDate date = LocalDate.parse(
                     dateField.getText().trim()
             );
 
             String status = (String) statusBox.getSelectedItem();
 
-            // Verify that the student exists
             Student student =
-                    new StudentService().getStudentById(studentId);
+                    studentService.getStudentById(studentId);
 
             if (student == null) {
-                JOptionPane.showMessageDialog(
-                        this,
+
+                showMessage(
                         "Student ID does not exist.",
                         "Invalid Student",
                         JOptionPane.WARNING_MESSAGE
                 );
+
                 return;
             }
 
@@ -277,10 +432,9 @@ public class AttendancePanel extends JPanel {
                     studentId, date, status
             );
 
-            JOptionPane.showMessageDialog(
-                    this,
+            showMessage(
                     "Attendance saved successfully!",
-                    "Success",
+                    "Attendance Updated",
                     JOptionPane.INFORMATION_MESSAGE
             );
 
@@ -288,17 +442,15 @@ public class AttendancePanel extends JPanel {
 
         } catch (NumberFormatException ex) {
 
-            JOptionPane.showMessageDialog(
-                    this,
+            showMessage(
                     "Enter a valid numeric Student ID.",
                     "Invalid Input",
                     JOptionPane.ERROR_MESSAGE
             );
 
-        } catch (java.time.format.DateTimeParseException ex) {
+        } catch (DateTimeParseException ex) {
 
-            JOptionPane.showMessageDialog(
-                    this,
+            showMessage(
                     "Enter the date in YYYY-MM-DD format.",
                     "Invalid Date",
                     JOptionPane.ERROR_MESSAGE
@@ -306,14 +458,17 @@ public class AttendancePanel extends JPanel {
 
         } catch (Exception ex) {
 
-            JOptionPane.showMessageDialog(
-                    this,
+            showMessage(
                     "Could not save attendance: " + ex.getMessage(),
                     "Error",
                     JOptionPane.ERROR_MESSAGE
             );
         }
     }
+
+    // --------------------------------------------------
+    // LOAD ATTENDANCE HISTORY
+    // --------------------------------------------------
 
     private void loadHistory() {
 
@@ -323,8 +478,31 @@ public class AttendancePanel extends JPanel {
                     studentIdField.getText().trim()
             );
 
+            if (studentId <= 0) {
+                showMessage(
+                        "Student ID must be positive.",
+                        "Invalid Input",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+            Student student =
+                    studentService.getStudentById(studentId);
+
+            if (student == null) {
+                showMessage(
+                        "Student ID does not exist.",
+                        "Invalid Student",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
             List<String[]> records =
-                    attendanceService.getAttendanceByStudent(studentId);
+                    attendanceService.getAttendanceByStudent(
+                            studentId
+                    );
 
             tableModel.setRowCount(0);
 
@@ -333,16 +511,25 @@ public class AttendancePanel extends JPanel {
             }
 
             double percentage =
-                    attendanceService.getAttendancePercentage(studentId);
+                    attendanceService.getAttendancePercentage(
+                            studentId
+                    );
 
             percentageLabel.setText(
                     String.format("%.1f%%", percentage)
             );
 
+            attendanceDescription.setText(
+                    "Student ID: " + studentId
+            );
+
+            historyCountLabel.setText(
+                    records.size() + " RECORDS"
+            );
+
         } catch (NumberFormatException ex) {
 
-            JOptionPane.showMessageDialog(
-                    this,
+            showMessage(
                     "Enter a valid Student ID to view history.",
                     "Invalid Input",
                     JOptionPane.WARNING_MESSAGE
@@ -350,12 +537,29 @@ public class AttendancePanel extends JPanel {
 
         } catch (Exception ex) {
 
-            JOptionPane.showMessageDialog(
-                    this,
+            showMessage(
                     "Could not load attendance: " + ex.getMessage(),
                     "Error",
                     JOptionPane.ERROR_MESSAGE
             );
         }
+    }
+
+    // --------------------------------------------------
+    // MESSAGE HELPER
+    // --------------------------------------------------
+
+    private void showMessage(
+            String message,
+            String title,
+            int messageType
+    ) {
+
+        JOptionPane.showMessageDialog(
+                this,
+                message,
+                title,
+                messageType
+        );
     }
 }

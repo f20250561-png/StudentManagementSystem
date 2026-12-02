@@ -18,17 +18,13 @@ public class TeacherPanel extends JPanel {
     private DefaultTableModel tableModel;
     private JTextField searchField;
     private JLabel countLabel;
-
-    private final Color BACKGROUND = new Color(244, 247, 252);
-    private final Color BLUE = new Color(55, 115, 230);
-    private final Color DARK = new Color(35, 48, 68);
-    private final Color MUTED = new Color(120, 132, 150);
+    private JLabel selectedLabel;
 
     public TeacherPanel() {
 
         setLayout(new BorderLayout(20, 20));
-        setBackground(BACKGROUND);
-        setBorder(new EmptyBorder(25, 25, 25, 25));
+        setBackground(BlueNovaTheme.BACKGROUND);
+        setBorder(new EmptyBorder(25, 28, 25, 28));
 
         createHeader();
         createTable();
@@ -37,48 +33,44 @@ public class TeacherPanel extends JPanel {
         loadTeachers();
     }
 
+    // ==========================================
+    // HEADER
+    // ==========================================
+
     private void createHeader() {
 
         JPanel header = new JPanel(new BorderLayout(15, 15));
-        header.setBackground(BACKGROUND);
+        header.setOpaque(false);
 
         JPanel titlePanel = new JPanel();
+        titlePanel.setOpaque(false);
         titlePanel.setLayout(new BoxLayout(titlePanel, BoxLayout.Y_AXIS));
-        titlePanel.setBackground(BACKGROUND);
 
         JLabel title = new JLabel("Teacher Management");
-        title.setFont(new Font("Arial", Font.BOLD, 28));
-        title.setForeground(DARK);
+        title.setFont(BlueNovaTheme.FONT_TITLE);
+        title.setForeground(BlueNovaTheme.TEXT);
 
         JLabel subtitle = new JLabel(
-                "Manage teaching staff and subject specializations."
+                "Manage teaching staff, contact information and specializations."
         );
-        subtitle.setFont(new Font("Arial", Font.PLAIN, 14));
-        subtitle.setForeground(MUTED);
-        subtitle.setBorder(new EmptyBorder(6, 0, 0, 0));
+        subtitle.setFont(BlueNovaTheme.FONT_REGULAR);
+        subtitle.setForeground(BlueNovaTheme.MUTED);
 
         titlePanel.add(title);
+        titlePanel.add(Box.createVerticalStrut(7));
         titlePanel.add(subtitle);
 
         JPanel searchPanel = new JPanel(
-                new FlowLayout(FlowLayout.LEFT, 10, 8)
+                new FlowLayout(FlowLayout.RIGHT, 9, 5)
         );
-        searchPanel.setBackground(Color.WHITE);
-        searchPanel.setBorder(new EmptyBorder(8, 10, 8, 10));
+        searchPanel.setOpaque(false);
 
-        JLabel searchLabel = new JLabel("Teacher ID");
-        searchLabel.setFont(new Font("Arial", Font.BOLD, 13));
-        searchLabel.setForeground(DARK);
+        searchField = new JTextField(13);
+        BlueNovaTheme.styleTextField(searchField);
+        searchField.setToolTipText("Enter teacher ID");
 
-        searchField = new JTextField(12);
-        searchField.putClientProperty("JComponent.roundRect", true);
-        searchField.setPreferredSize(new Dimension(150, 36));
-
-        JButton searchButton = new JButton("Search");
-        styleButton(searchButton, BLUE);
-
-        JButton refreshButton = new JButton("Refresh");
-        styleButton(refreshButton, new Color(90, 105, 125));
+        JButton searchButton = BlueNovaTheme.createButton("Search");
+        JButton refreshButton = createSecondaryButton("Refresh");
 
         searchButton.addActionListener(e -> searchTeacher());
 
@@ -87,24 +79,34 @@ public class TeacherPanel extends JPanel {
             loadTeachers();
         });
 
-        searchPanel.add(searchLabel);
+        searchField.addActionListener(e -> searchTeacher());
+
         searchPanel.add(searchField);
         searchPanel.add(searchButton);
         searchPanel.add(refreshButton);
 
-        header.add(titlePanel, BorderLayout.NORTH);
-        header.add(searchPanel, BorderLayout.SOUTH);
+        header.add(titlePanel, BorderLayout.WEST);
+        header.add(searchPanel, BorderLayout.EAST);
 
         add(header, BorderLayout.NORTH);
     }
 
+    // ==========================================
+    // TEACHER TABLE
+    // ==========================================
+
     private void createTable() {
 
-        tableModel = new DefaultTableModel(
-                new String[]{
-                        "ID", "Name", "Email", "Phone", "Specialization"
-                }, 0
-        ) {
+        String[] columns = {
+                "TEACHER ID",
+                "FULL NAME",
+                "EMAIL ADDRESS",
+                "PHONE",
+                "SPECIALIZATION"
+        };
+
+        tableModel = new DefaultTableModel(columns, 0) {
+
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
@@ -113,127 +115,163 @@ public class TeacherPanel extends JPanel {
 
         teacherTable = new JTable(tableModel);
 
-        teacherTable.setRowHeight(42);
-        teacherTable.setFont(new Font("Arial", Font.PLAIN, 13));
-        teacherTable.setForeground(DARK);
-        teacherTable.setBackground(Color.WHITE);
-        teacherTable.setSelectionBackground(new Color(220, 234, 255));
-        teacherTable.setSelectionForeground(DARK);
-        teacherTable.setShowVerticalLines(false);
-        teacherTable.setShowHorizontalLines(true);
-        teacherTable.setGridColor(new Color(235, 239, 245));
-        teacherTable.setIntercellSpacing(new Dimension(0, 1));
-        teacherTable.setFillsViewportHeight(true);
-        teacherTable.setAutoCreateRowSorter(true);
+        BlueNovaTheme.styleTable(teacherTable);
 
-        teacherTable.getTableHeader().setFont(
-                new Font("Arial", Font.BOLD, 13)
+        teacherTable.setAutoCreateRowSorter(true);
+        teacherTable.setSelectionMode(
+                ListSelectionModel.SINGLE_SELECTION
         );
-        teacherTable.getTableHeader().setBackground(
-                new Color(235, 241, 250)
-        );
-        teacherTable.getTableHeader().setForeground(DARK);
-        teacherTable.getTableHeader().setPreferredSize(
-                new Dimension(0, 42)
-        );
-        teacherTable.getTableHeader().setReorderingAllowed(false);
+
+        teacherTable.getColumnModel().getColumn(0).setPreferredWidth(105);
+        teacherTable.getColumnModel().getColumn(1).setPreferredWidth(180);
+        teacherTable.getColumnModel().getColumn(2).setPreferredWidth(230);
+        teacherTable.getColumnModel().getColumn(3).setPreferredWidth(130);
+        teacherTable.getColumnModel().getColumn(4).setPreferredWidth(190);
 
         JScrollPane scrollPane = new JScrollPane(teacherTable);
         scrollPane.setBorder(BorderFactory.createEmptyBorder());
-        scrollPane.getViewport().setBackground(Color.WHITE);
+        scrollPane.getViewport().setBackground(BlueNovaTheme.WHITE);
 
-        JPanel tableCard = new JPanel(new BorderLayout());
-        tableCard.setBackground(Color.WHITE);
-        tableCard.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(
-                        new Color(230, 235, 243)
-                ),
-                new EmptyBorder(15, 15, 15, 15)
-        ));
+        JPanel card = BlueNovaTheme.createCard(new BorderLayout(0, 15));
 
-        JPanel tableHeading = new JPanel(new BorderLayout());
-        tableHeading.setBackground(Color.WHITE);
-        tableHeading.setBorder(new EmptyBorder(0, 0, 15, 0));
+        JPanel heading = new JPanel(new BorderLayout());
+        heading.setOpaque(false);
 
-        JLabel tableTitle = new JLabel("Teacher Records");
-        tableTitle.setFont(new Font("Arial", Font.BOLD, 17));
-        tableTitle.setForeground(DARK);
+        JPanel headingText = new JPanel();
+        headingText.setOpaque(false);
+        headingText.setLayout(new BoxLayout(headingText, BoxLayout.Y_AXIS));
+
+        JLabel tableTitle = BlueNovaTheme.createSectionTitle(
+                "Teaching Staff Directory"
+        );
+
+        JLabel tableSubtitle = BlueNovaTheme.createMutedLabel(
+                "View and manage registered teaching staff"
+        );
+
+        headingText.add(tableTitle);
+        headingText.add(Box.createVerticalStrut(5));
+        headingText.add(tableSubtitle);
 
         countLabel = new JLabel("0 teachers");
-        countLabel.setFont(new Font("Arial", Font.PLAIN, 12));
-        countLabel.setForeground(MUTED);
+        countLabel.setFont(BlueNovaTheme.FONT_MEDIUM);
+        countLabel.setForeground(BlueNovaTheme.BLUE_DARK);
 
-        tableHeading.add(tableTitle, BorderLayout.WEST);
-        tableHeading.add(countLabel, BorderLayout.EAST);
+        heading.add(headingText, BorderLayout.WEST);
+        heading.add(countLabel, BorderLayout.EAST);
 
-        tableCard.add(tableHeading, BorderLayout.NORTH);
-        tableCard.add(scrollPane, BorderLayout.CENTER);
+        card.add(heading, BorderLayout.NORTH);
+        card.add(scrollPane, BorderLayout.CENTER);
 
-        add(tableCard, BorderLayout.CENTER);
+        add(card, BorderLayout.CENTER);
+
+        teacherTable.getSelectionModel().addListSelectionListener(e -> {
+
+            if (!e.getValueIsAdjusting()) {
+
+                boolean selected = teacherTable.getSelectedRow() != -1;
+
+                selectedLabel.setText(
+                        selected ? "1 teacher selected" : "No teacher selected"
+                );
+            }
+        });
     }
+
+    // ==========================================
+    // ACTION BAR
+    // ==========================================
 
     private void createActionButtons() {
 
-        JPanel buttonPanel = new JPanel(
-                new FlowLayout(FlowLayout.RIGHT, 12, 5)
+        JPanel bottom = new JPanel(new BorderLayout());
+        bottom.setOpaque(false);
+
+        selectedLabel = BlueNovaTheme.createMutedLabel(
+                "No teacher selected"
         );
-        buttonPanel.setBackground(BACKGROUND);
 
-        JButton addButton = new JButton("+ Add Teacher");
-        JButton updateButton = new JButton("Update Teacher");
-        JButton deleteButton = new JButton("Delete Teacher");
+        JPanel buttons = new JPanel(
+                new FlowLayout(FlowLayout.RIGHT, 10, 0)
+        );
+        buttons.setOpaque(false);
 
-        styleButton(addButton, BLUE);
-        styleButton(updateButton, new Color(20, 150, 125));
-        styleButton(deleteButton, new Color(215, 75, 85));
+        JButton addButton = BlueNovaTheme.createButton("+ Add Teacher");
+
+        JButton updateButton = BlueNovaTheme.createButton(
+                "Edit Teacher",
+                new Color(20, 150, 125),
+                new Color(12, 120, 105)
+        );
+
+        JButton deleteButton = BlueNovaTheme.createButton(
+                "Delete",
+                new Color(220, 65, 85),
+                new Color(180, 45, 65)
+        );
 
         addButton.addActionListener(e -> addTeacher());
         updateButton.addActionListener(e -> updateTeacher());
         deleteButton.addActionListener(e -> deleteTeacher());
 
-        buttonPanel.add(addButton);
-        buttonPanel.add(updateButton);
-        buttonPanel.add(deleteButton);
+        buttons.add(addButton);
+        buttons.add(updateButton);
+        buttons.add(deleteButton);
 
-        add(buttonPanel, BorderLayout.SOUTH);
+        bottom.add(selectedLabel, BorderLayout.WEST);
+        bottom.add(buttons, BorderLayout.EAST);
+
+        add(bottom, BorderLayout.SOUTH);
     }
 
-    private void styleButton(JButton button, Color color) {
+    // ==========================================
+    // SECONDARY BUTTON
+    // ==========================================
 
-        button.setFont(new Font("Arial", Font.BOLD, 13));
-        button.setForeground(Color.WHITE);
-        button.setBackground(color);
+    private JButton createSecondaryButton(String text) {
+
+        JButton button = new JButton(text);
+
+        button.setFont(BlueNovaTheme.FONT_MEDIUM);
+        button.setForeground(BlueNovaTheme.NAVY);
+        button.setBackground(BlueNovaTheme.WHITE);
         button.setFocusPainted(false);
-        button.setBorderPainted(false);
-        button.setOpaque(true);
         button.setCursor(
                 Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
         );
-        button.setBorder(new EmptyBorder(11, 18, 11, 18));
-        button.putClientProperty("JButton.buttonType", "roundRect");
-    }
 
-    private JPanel createFormPanel(
-            String[] labels, JTextField[] fields) {
-
-        JPanel panel = new JPanel(new GridLayout(
-                labels.length, 2, 12, 15
+        button.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(
+                        BlueNovaTheme.BORDER, 1, true
+                ),
+                new EmptyBorder(10, 16, 10, 16)
         ));
 
-        panel.setBackground(Color.WHITE);
-        panel.setBorder(new EmptyBorder(15, 15, 15, 15));
+        return button;
+    }
+
+    // ==========================================
+    // FORM DESIGN
+    // ==========================================
+
+    private JPanel createFormPanel(
+            String[] labels,
+            JTextField[] fields) {
+
+        JPanel panel = new JPanel(new GridLayout(
+                labels.length, 2, 15, 15
+        ));
+
+        panel.setBackground(BlueNovaTheme.WHITE);
+        panel.setBorder(new EmptyBorder(18, 18, 18, 18));
 
         for (int i = 0; i < labels.length; i++) {
 
             JLabel label = new JLabel(labels[i]);
-            label.setFont(new Font("Arial", Font.BOLD, 13));
-            label.setForeground(DARK);
+            label.setFont(BlueNovaTheme.FONT_MEDIUM);
+            label.setForeground(BlueNovaTheme.TEXT);
 
-            fields[i].putClientProperty(
-                    "JComponent.roundRect", true
-            );
-
-            fields[i].setPreferredSize(new Dimension(220, 36));
+            BlueNovaTheme.styleTextField(fields[i]);
 
             panel.add(label);
             panel.add(fields[i]);
@@ -241,6 +279,10 @@ public class TeacherPanel extends JPanel {
 
         return panel;
     }
+
+    // ==========================================
+    // LOAD TEACHERS
+    // ==========================================
 
     private void loadTeachers() {
 
@@ -251,22 +293,38 @@ public class TeacherPanel extends JPanel {
             List<Teacher> teachers = teacherService.getAllTeachers();
 
             for (Teacher teacher : teachers) {
-
-                tableModel.addRow(new Object[]{
-                        teacher.getId(),
-                        teacher.getName(),
-                        teacher.getEmail(),
-                        teacher.getPhone(),
-                        teacher.getSubjectSpecialization()
-                });
+                addTeacherRow(teacher);
             }
 
-            countLabel.setText(teachers.size() + " teacher(s)");
+            updateCount(teachers.size());
 
-        } catch (Exception ex) {
-            showError("Could not load teachers: " + ex.getMessage());
+        } catch (Exception e) {
+
+            showError("Could not load teachers: " + e.getMessage());
         }
     }
+
+    private void addTeacherRow(Teacher teacher) {
+
+        tableModel.addRow(new Object[]{
+                teacher.getId(),
+                teacher.getName(),
+                teacher.getEmail(),
+                teacher.getPhone(),
+                teacher.getSubjectSpecialization()
+        });
+    }
+
+    private void updateCount(int count) {
+
+        countLabel.setText(
+                count + (count == 1 ? " teacher" : " teachers")
+        );
+    }
+
+    // ==========================================
+    // ADD TEACHER
+    // ==========================================
 
     private void addTeacher() {
 
@@ -284,8 +342,8 @@ public class TeacherPanel extends JPanel {
         String[] labels = {
                 "Teacher ID:",
                 "Full Name:",
-                "Email:",
-                "Phone:",
+                "Email Address:",
+                "Phone Number:",
                 "Subject Specialization:"
         };
 
@@ -316,7 +374,7 @@ public class TeacherPanel extends JPanel {
                     || phone.isEmpty() || specialization.isEmpty()) {
 
                 throw new IllegalArgumentException(
-                        "Please fill in all fields correctly."
+                        "Please complete all fields correctly."
                 );
             }
 
@@ -335,16 +393,23 @@ public class TeacherPanel extends JPanel {
 
             loadTeachers();
 
-        } catch (NumberFormatException ex) {
+        } catch (NumberFormatException e) {
+
             showError("Teacher ID must be a valid number.");
 
-        } catch (IllegalArgumentException ex) {
-            showError(ex.getMessage());
+        } catch (IllegalArgumentException e) {
 
-        } catch (Exception ex) {
-            showError("Could not add teacher: " + ex.getMessage());
+            showError(e.getMessage());
+
+        } catch (Exception e) {
+
+            showError("Could not add teacher: " + e.getMessage());
         }
     }
+
+    // ==========================================
+    // SEARCH TEACHER
+    // ==========================================
 
     private void searchTeacher() {
 
@@ -357,35 +422,35 @@ public class TeacherPanel extends JPanel {
             tableModel.setRowCount(0);
 
             if (teacher == null) {
-                countLabel.setText("0 teachers");
+
+                updateCount(0);
                 showError("Teacher not found.");
                 return;
             }
 
-            tableModel.addRow(new Object[]{
-                    teacher.getId(),
-                    teacher.getName(),
-                    teacher.getEmail(),
-                    teacher.getPhone(),
-                    teacher.getSubjectSpecialization()
-            });
+            addTeacherRow(teacher);
+            updateCount(1);
 
-            countLabel.setText("1 teacher found");
+        } catch (NumberFormatException e) {
 
-        } catch (NumberFormatException ex) {
             showError("Enter a valid numeric Teacher ID.");
 
-        } catch (Exception ex) {
-            showError("Search failed: " + ex.getMessage());
+        } catch (Exception e) {
+
+            showError("Search failed: " + e.getMessage());
         }
     }
+
+    // ==========================================
+    // UPDATE TEACHER
+    // ==========================================
 
     private void updateTeacher() {
 
         int row = teacherTable.getSelectedRow();
 
         if (row == -1) {
-            showError("Please select a teacher from the table first.");
+            showError("Please select a teacher first.");
             return;
         }
 
@@ -400,6 +465,7 @@ public class TeacherPanel extends JPanel {
             Teacher teacher = teacherService.getTeacherById(id);
 
             if (teacher == null) {
+
                 showError("Teacher could not be found.");
                 loadTeachers();
                 return;
@@ -408,6 +474,7 @@ public class TeacherPanel extends JPanel {
             JTextField nameField = new JTextField(teacher.getName());
             JTextField emailField = new JTextField(teacher.getEmail());
             JTextField phoneField = new JTextField(teacher.getPhone());
+
             JTextField specializationField =
                     new JTextField(teacher.getSubjectSpecialization());
 
@@ -418,8 +485,8 @@ public class TeacherPanel extends JPanel {
 
             String[] labels = {
                     "Full Name:",
-                    "Email:",
-                    "Phone:",
+                    "Email Address:",
+                    "Phone Number:",
                     "Subject Specialization:"
             };
 
@@ -428,7 +495,7 @@ public class TeacherPanel extends JPanel {
             int option = JOptionPane.showConfirmDialog(
                     this,
                     form,
-                    "Update Teacher",
+                    "Edit Teacher — ID " + id,
                     JOptionPane.OK_CANCEL_OPTION,
                     JOptionPane.PLAIN_MESSAGE
             );
@@ -466,20 +533,26 @@ public class TeacherPanel extends JPanel {
 
             loadTeachers();
 
-        } catch (IllegalArgumentException ex) {
-            showError(ex.getMessage());
+        } catch (IllegalArgumentException e) {
 
-        } catch (Exception ex) {
-            showError("Could not update teacher: " + ex.getMessage());
+            showError(e.getMessage());
+
+        } catch (Exception e) {
+
+            showError("Could not update teacher: " + e.getMessage());
         }
     }
+
+    // ==========================================
+    // DELETE TEACHER
+    // ==========================================
 
     private void deleteTeacher() {
 
         int row = teacherTable.getSelectedRow();
 
         if (row == -1) {
-            showError("Please select a teacher from the table first.");
+            showError("Please select a teacher first.");
             return;
         }
 
@@ -489,10 +562,15 @@ public class TeacherPanel extends JPanel {
                 modelRow, 0
         )).intValue();
 
+        String name = String.valueOf(
+                tableModel.getValueAt(modelRow, 1)
+        );
+
         int confirmation = JOptionPane.showConfirmDialog(
                 this,
-                "Are you sure you want to delete this teacher?",
-                "Confirm Delete",
+                "Delete " + name + " (ID: " + id + ")?\n\n"
+                        + "This action cannot be undone.",
+                "Confirm Teacher Deletion",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE
         );
@@ -514,17 +592,22 @@ public class TeacherPanel extends JPanel {
 
             loadTeachers();
 
-        } catch (Exception ex) {
-            showError("Could not delete teacher: " + ex.getMessage());
+        } catch (Exception e) {
+
+            showError("Could not delete teacher: " + e.getMessage());
         }
     }
+
+    // ==========================================
+    // ERROR MESSAGE
+    // ==========================================
 
     private void showError(String message) {
 
         JOptionPane.showMessageDialog(
                 this,
                 message,
-                "Teacher Management",
+                "Blue Nova | Teacher Management",
                 JOptionPane.ERROR_MESSAGE
         );
     }

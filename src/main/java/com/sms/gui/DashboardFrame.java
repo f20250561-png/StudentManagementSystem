@@ -8,25 +8,27 @@ import com.sms.services.TeacherService;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
 public class DashboardFrame extends JFrame {
 
-    private final Color SIDEBAR = new Color(23, 38, 60);
-    private final Color BACKGROUND = new Color(244, 247, 252);
-    private final Color BLUE = new Color(55, 115, 230);
-    private final Color TEXT = new Color(35, 48, 68);
-    private final Color MUTED = new Color(120, 132, 150);
-
     private JPanel contentPanel;
     private JButton activeButton;
 
+    private final Color SIDEBAR = BlueNovaTheme.NAVY;
+    private final Color BACKGROUND = BlueNovaTheme.BACKGROUND;
+    private final Color TEXT = BlueNovaTheme.TEXT;
+    private final Color MUTED = BlueNovaTheme.MUTED;
+    private final Color BLUE = BlueNovaTheme.BLUE;
+
     public DashboardFrame() {
 
-        setTitle("Student Management System");
-        setSize(1200, 760);
-        setMinimumSize(new Dimension(1000, 650));
+        setTitle("Blue Nova | Student Management System");
+        setSize(1350, 820);
+        setMinimumSize(new Dimension(1100, 700));
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
 
@@ -36,67 +38,198 @@ public class DashboardFrame extends JFrame {
 
         contentPanel = new JPanel(new BorderLayout());
         contentPanel.setBackground(BACKGROUND);
-        contentPanel.setBorder(new EmptyBorder(30, 35, 30, 35));
+        contentPanel.setBorder(
+                new EmptyBorder(28, 32, 28, 32)
+        );
 
         add(contentPanel, BorderLayout.CENTER);
 
         showDashboard();
     }
 
+    // ==========================================
+    // SIDEBAR
+    // ==========================================
+
     private void createSidebar() {
 
         JPanel sidebar = new JPanel();
-        sidebar.setPreferredSize(new Dimension(235, 0));
+        sidebar.setPreferredSize(new Dimension(250, 0));
         sidebar.setBackground(SIDEBAR);
-        sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
-        sidebar.setBorder(new EmptyBorder(30, 18, 25, 18));
+        sidebar.setLayout(new BoxLayout(
+                sidebar, BoxLayout.Y_AXIS
+        ));
 
-        JLabel logo = new JLabel("SMS");
-        logo.setFont(new Font("Arial", Font.BOLD, 30));
+        sidebar.setBorder(
+                new EmptyBorder(30, 18, 25, 18)
+        );
+
+        // Branding
+        JPanel brandPanel = new JPanel();
+        brandPanel.setOpaque(false);
+        brandPanel.setLayout(new BoxLayout(
+                brandPanel, BoxLayout.Y_AXIS
+        ));
+        brandPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel logo = new JLabel("✦  BLUE NOVA");
+        logo.setFont(new Font("Segoe UI", Font.BOLD, 23));
         logo.setForeground(Color.WHITE);
-        logo.setBorder(new EmptyBorder(0, 12, 0, 0));
         logo.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel subtitle = new JLabel("STUDENT MANAGEMENT");
-        subtitle.setFont(new Font("Arial", Font.PLAIN, 9));
-        subtitle.setForeground(new Color(160, 175, 195));
-        subtitle.setBorder(new EmptyBorder(5, 13, 35, 0));
-        subtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel brandSubtitle = new JLabel(
+                "STUDENT MANAGEMENT SYSTEM"
+        );
+        brandSubtitle.setFont(
+                new Font("Segoe UI", Font.BOLD, 9)
+        );
+        brandSubtitle.setForeground(
+                new Color(145, 172, 215)
+        );
+        brandSubtitle.setBorder(
+                new EmptyBorder(7, 3, 0, 0)
+        );
+        brandSubtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        sidebar.add(logo);
-        sidebar.add(subtitle);
+        brandPanel.add(logo);
+        brandPanel.add(brandSubtitle);
 
-        addMenuButton(sidebar, "Dashboard", true,
-                this::showDashboard);
+        sidebar.add(brandPanel);
+        sidebar.add(Box.createVerticalStrut(45));
 
-        addMenuButton(sidebar, "Students", false,
-                () -> showSection(new StudentPanel()));
+        // Navigation heading
+        JLabel menuLabel = new JLabel("MAIN MENU");
+        menuLabel.setFont(
+                new Font("Segoe UI", Font.BOLD, 10)
+        );
+        menuLabel.setForeground(
+                new Color(125, 150, 190)
+        );
+        menuLabel.setBorder(
+                new EmptyBorder(0, 12, 14, 0)
+        );
+        menuLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        addMenuButton(sidebar, "Teachers", false,
-                () -> showSection(new TeacherPanel()));
+        sidebar.add(menuLabel);
 
-        addMenuButton(sidebar, "Marks", false,
-                () -> showSection(new MarksPanel()));
+        // Navigation items
+        addMenuButton(
+                sidebar, "⌂   Dashboard", true,
+                this::showDashboard
+        );
 
-        addMenuButton(sidebar, "Report Cards", false,
-                () -> showSection(new ReportCardPanel()));
-        addMenuButton(sidebar, "Attendance", false,
-        () -> showSection(new AttendancePanel()));
+        addMenuButton(
+                sidebar, "♙   Students", false,
+                () -> showSection(new StudentPanel())
+        );
+
+        addMenuButton(
+                sidebar, "♟   Teachers", false,
+                () -> showSection(new TeacherPanel())
+        );
+
+        addMenuButton(
+                sidebar, "▤   Marks", false,
+                () -> showSection(new MarksPanel())
+        );
+
+        addMenuButton(
+                sidebar, "▣   Report Cards", false,
+                () -> showSection(new ReportCardPanel())
+        );
+
+        addMenuButton(
+                sidebar, "◷   Attendance", false,
+                () -> showSection(new AttendancePanel())
+        );
+
         sidebar.add(Box.createVerticalGlue());
 
-        JButton logout = new JButton("Logout");
-        styleButton(logout, false);
-        logout.setForeground(new Color(255, 170, 170));
+        // User information
+        JPanel userPanel = new JPanel(new BorderLayout(10, 0));
+        userPanel.setOpaque(false);
+        userPanel.setBorder(
+                new EmptyBorder(15, 5, 18, 5)
+        );
+        userPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        userPanel.setMaximumSize(
+                new Dimension(Integer.MAX_VALUE, 65)
+        );
+
+        JLabel avatar = new JLabel("A", SwingConstants.CENTER);
+        avatar.setFont(
+                new Font("Segoe UI", Font.BOLD, 17)
+        );
+        avatar.setForeground(Color.WHITE);
+        avatar.setOpaque(true);
+        avatar.setBackground(BLUE);
+        avatar.setPreferredSize(new Dimension(42, 42));
+
+        JPanel userDetails = new JPanel();
+        userDetails.setOpaque(false);
+        userDetails.setLayout(new BoxLayout(
+                userDetails, BoxLayout.Y_AXIS
+        ));
+
+        JLabel adminName = new JLabel("Administrator");
+        adminName.setFont(
+                new Font("Segoe UI", Font.BOLD, 12)
+        );
+        adminName.setForeground(Color.WHITE);
+
+        JLabel adminRole = new JLabel("System Admin");
+        adminRole.setFont(
+                new Font("Segoe UI", Font.PLAIN, 10)
+        );
+        adminRole.setForeground(
+                new Color(155, 178, 215)
+        );
+
+        userDetails.add(adminName);
+        userDetails.add(Box.createVerticalStrut(4));
+        userDetails.add(adminRole);
+
+        userPanel.add(avatar, BorderLayout.WEST);
+        userPanel.add(userDetails, BorderLayout.CENTER);
+
+        sidebar.add(userPanel);
+
+        // Logout
+        JButton logout = BlueNovaTheme.createNavButton(
+                "↪   Logout"
+        );
+
+        logout.setForeground(
+                new Color(255, 170, 180)
+        );
+
         logout.addActionListener(e -> {
-            dispose();
-            new LoginFrame().setVisible(true);
+            int choice = JOptionPane.showConfirmDialog(
+                    this,
+                    "Are you sure you want to log out?",
+                    "Confirm Logout",
+                    JOptionPane.YES_NO_OPTION
+            );
+
+            if (choice == JOptionPane.YES_OPTION) {
+                dispose();
+                new LoginFrame().setVisible(true);
+            }
         });
 
         logout.setAlignmentX(Component.LEFT_ALIGNMENT);
+        logout.setMaximumSize(
+                new Dimension(Integer.MAX_VALUE, 46)
+        );
+
         sidebar.add(logout);
 
         add(sidebar, BorderLayout.WEST);
     }
+
+    // ==========================================
+    // NAVIGATION BUTTONS
+    // ==========================================
 
     private void addMenuButton(
             JPanel sidebar,
@@ -104,202 +237,329 @@ public class DashboardFrame extends JFrame {
             boolean selected,
             Runnable action) {
 
-        JButton button = new JButton(name);
+        JButton button = BlueNovaTheme.createNavButton(name);
 
-        styleButton(button, selected);
+        button.setMaximumSize(
+                new Dimension(Integer.MAX_VALUE, 48)
+        );
 
         button.addActionListener(e -> {
+
             if (activeButton != null) {
-                styleButton(activeButton, false);
+                styleNavigation(activeButton, false);
             }
 
             activeButton = button;
-            styleButton(button, true);
+            styleNavigation(button, true);
 
             action.run();
         });
 
         if (selected) {
             activeButton = button;
+            styleNavigation(button, true);
         }
 
         button.setAlignmentX(Component.LEFT_ALIGNMENT);
+
         sidebar.add(button);
-        sidebar.add(Box.createVerticalStrut(10));
+        sidebar.add(Box.createVerticalStrut(7));
     }
 
-    private void styleButton(JButton button, boolean selected) {
-
-        button.setFont(new Font("Arial", Font.BOLD, 14));
-        button.setForeground(Color.WHITE);
+    private void styleNavigation(
+            JButton button,
+            boolean selected) {
 
         button.setBackground(
-                selected ? BLUE : SIDEBAR
+                selected
+                        ? new Color(37, 99, 235)
+                        : SIDEBAR
         );
 
-        button.setHorizontalAlignment(SwingConstants.LEFT);
-        button.setMaximumSize(new Dimension(200, 46));
-        button.setPreferredSize(new Dimension(200, 46));
-        button.setBorder(new EmptyBorder(10, 16, 10, 10));
-        button.setFocusPainted(false);
-        button.setBorderPainted(false);
-        button.setOpaque(true);
-        button.setCursor(
-                Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)
+        button.setForeground(
+                selected
+                        ? Color.WHITE
+                        : new Color(195, 211, 237)
+        );
+
+        button.setBorder(
+                new EmptyBorder(13, 15, 13, 10)
         );
     }
+
+    // ==========================================
+    // MAIN DASHBOARD
+    // ==========================================
 
     private void showDashboard() {
 
         contentPanel.removeAll();
 
-        JPanel page = new JPanel(new BorderLayout(20, 22));
+        JPanel page = new JPanel(new BorderLayout(22, 24));
         page.setBackground(BACKGROUND);
 
-        // Load database information
+        // Retrieve database information
         List<Student> students = new ArrayList<>();
         int teacherCount = 0;
 
         try {
+
             students = new StudentService().getAllStudents();
-            teacherCount = new TeacherService().getAllTeachers().size();
+
+            teacherCount =
+                    new TeacherService().getAllTeachers().size();
 
         } catch (Exception ex) {
+
             JOptionPane.showMessageDialog(
                     this,
-                    "Could not load dashboard information: " + ex.getMessage(),
+                    "Could not load dashboard information: "
+                            + ex.getMessage(),
                     "Database Error",
                     JOptionPane.ERROR_MESSAGE
             );
         }
 
-        // Heading
-        JPanel heading = new JPanel();
-        heading.setLayout(new BoxLayout(heading, BoxLayout.Y_AXIS));
-        heading.setBackground(BACKGROUND);
+        // Header
+        page.add(createDashboardHeader(), BorderLayout.NORTH);
 
-        JLabel title = new JLabel("Dashboard");
-        title.setFont(new Font("Arial", Font.BOLD, 30));
-        title.setForeground(TEXT);
+        // Main content
+        JPanel mainContent = new JPanel(new BorderLayout(20, 22));
+        mainContent.setBackground(BACKGROUND);
 
-        JLabel description = new JLabel(
-                "Welcome back! Here's an overview of your institution."
+        // Statistics
+        JPanel stats = new JPanel(
+                new GridLayout(1, 3, 18, 18)
         );
-        description.setFont(new Font("Arial", Font.PLAIN, 15));
-        description.setForeground(MUTED);
-        description.setBorder(new EmptyBorder(8, 0, 0, 0));
+        stats.setOpaque(false);
 
-        heading.add(title);
-        heading.add(description);
-
-        // Statistics cards
-        JPanel cards = new JPanel(new GridLayout(1, 3, 18, 18));
-        cards.setBackground(BACKGROUND);
-
-        cards.add(createCard(
+        stats.add(createStatCard(
                 "TOTAL STUDENTS",
                 String.valueOf(students.size()),
                 "Registered student records",
+                "♙",
                 BLUE
         ));
 
-        cards.add(createCard(
+        stats.add(createStatCard(
                 "TOTAL TEACHERS",
                 String.valueOf(teacherCount),
                 "Registered teaching staff",
-                new Color(20, 160, 130)
+                "♟",
+                BlueNovaTheme.SUCCESS
         ));
 
-        cards.add(createCard(
+        stats.add(createStatCard(
                 "ACADEMIC REPORTS",
-                "Reports",
+                "REPORTS",
                 "Generate student report cards",
-                new Color(145, 95, 215)
+                "▣",
+                new Color(132, 88, 215)
         ));
+
+        mainContent.add(stats, BorderLayout.NORTH);
 
         // Charts
-        JPanel chartsPanel = new JPanel(new GridLayout(1, 2, 18, 18));
-        chartsPanel.setBackground(BACKGROUND);
+        JPanel charts = new JPanel(
+                new GridLayout(1, 2, 18, 18)
+        );
+        charts.setOpaque(false);
 
-        chartsPanel.add(createChartCard(
+        charts.add(createChartCard(
                 "Grade Distribution",
+                "Student grade breakdown",
                 new GradePieChart(students)
         ));
 
-        chartsPanel.add(createChartCard(
+        charts.add(createChartCard(
                 "Student Performance",
+                "Top six students by marks",
                 new PerformanceBarChart(students)
         ));
 
-        JPanel center = new JPanel(new BorderLayout(18, 22));
-        center.setBackground(BACKGROUND);
+        mainContent.add(charts, BorderLayout.CENTER);
 
-        center.add(cards, BorderLayout.NORTH);
-        center.add(chartsPanel, BorderLayout.CENTER);
-
-        JPanel welcomeCard = new JPanel(new BorderLayout());
-        welcomeCard.setBackground(Color.WHITE);
-        welcomeCard.setBorder(new EmptyBorder(16, 22, 16, 22));
-
-        JLabel welcomeText = new JLabel(
-                "Manage students, teachers, marks and academic reports "
-                        + "from one place."
+        // Welcome footer
+        mainContent.add(
+                createWelcomeCard(),
+                BorderLayout.SOUTH
         );
-        welcomeText.setFont(new Font("Arial", Font.PLAIN, 13));
-        welcomeText.setForeground(MUTED);
 
-        welcomeCard.add(welcomeText, BorderLayout.CENTER);
-
-        center.add(welcomeCard, BorderLayout.SOUTH);
-
-        page.add(heading, BorderLayout.NORTH);
-        page.add(center, BorderLayout.CENTER);
+        page.add(mainContent, BorderLayout.CENTER);
 
         contentPanel.add(page, BorderLayout.CENTER);
+
         contentPanel.revalidate();
         contentPanel.repaint();
     }
 
-    private JPanel createCard(
+    // ==========================================
+    // DASHBOARD HEADER
+    // ==========================================
+
+    private JPanel createDashboardHeader() {
+
+        JPanel header = new JPanel(new BorderLayout());
+        header.setOpaque(false);
+
+        JPanel titles = new JPanel();
+        titles.setLayout(new BoxLayout(
+                titles, BoxLayout.Y_AXIS
+        ));
+        titles.setOpaque(false);
+
+        JLabel title = new JLabel("Dashboard");
+        title.setFont(
+                new Font("Segoe UI", Font.BOLD, 30)
+        );
+        title.setForeground(TEXT);
+
+        JLabel subtitle = new JLabel(
+                "Welcome back! Here's your institutional overview."
+        );
+        subtitle.setFont(BlueNovaTheme.FONT_REGULAR);
+        subtitle.setForeground(MUTED);
+
+        titles.add(title);
+        titles.add(Box.createVerticalStrut(7));
+        titles.add(subtitle);
+
+        JLabel date = new JLabel(
+                LocalDate.now().format(
+                        DateTimeFormatter.ofPattern(
+                                "EEEE, dd MMMM yyyy"
+                        )
+                )
+        );
+
+        date.setFont(
+                new Font("Segoe UI", Font.BOLD, 12)
+        );
+        date.setForeground(BlueNovaTheme.BLUE);
+        date.setBorder(
+                new EmptyBorder(12, 16, 12, 16)
+        );
+        date.setOpaque(true);
+        date.setBackground(BlueNovaTheme.ICE);
+
+        header.add(titles, BorderLayout.WEST);
+        header.add(date, BorderLayout.EAST);
+
+        return header;
+    }
+
+    // ==========================================
+    // STATISTIC CARDS
+    // ==========================================
+
+    private JPanel createStatCard(
             String title,
             String value,
             String description,
+            String symbol,
             Color accent) {
 
-        JPanel card = new JPanel();
-        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
-        card.setBackground(Color.WHITE);
-        card.setBorder(new EmptyBorder(20, 18, 20, 18));
+        JPanel card = BlueNovaTheme.createCard();
 
-        JLabel titleLabel = new JLabel(title);
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 12));
-        titleLabel.setForeground(MUTED);
+        card.setLayout(new BorderLayout(12, 12));
+        card.setBorder(
+                new EmptyBorder(19, 20, 19, 20)
+        );
 
-        JLabel valueLabel = new JLabel(value);
-        valueLabel.setFont(new Font("Arial", Font.BOLD, 28));
-        valueLabel.setForeground(accent);
-        valueLabel.setBorder(new EmptyBorder(12, 0, 8, 0));
+        JPanel top = new JPanel(new BorderLayout());
+        top.setOpaque(false);
 
-        JLabel descriptionLabel = new JLabel(description);
-        descriptionLabel.setFont(new Font("Arial", Font.PLAIN, 11));
-        descriptionLabel.setForeground(MUTED);
+        JLabel heading = new JLabel(title);
+        heading.setFont(
+                new Font("Segoe UI", Font.BOLD, 11)
+        );
+        heading.setForeground(MUTED);
 
-        card.add(titleLabel);
-        card.add(valueLabel);
-        card.add(descriptionLabel);
+        JLabel icon = new JLabel(
+                symbol, SwingConstants.CENTER
+        );
+        icon.setFont(
+                new Font("Segoe UI", Font.BOLD, 21)
+        );
+        icon.setForeground(accent);
+        icon.setOpaque(true);
+        icon.setBackground(new Color(
+                accent.getRed(),
+                accent.getGreen(),
+                accent.getBlue(),
+                24
+        ));
+        icon.setPreferredSize(new Dimension(45, 45));
+
+        top.add(heading, BorderLayout.WEST);
+        top.add(icon, BorderLayout.EAST);
+
+        JPanel middle = new JPanel();
+        middle.setOpaque(false);
+        middle.setLayout(new BoxLayout(
+                middle, BoxLayout.Y_AXIS
+        ));
+
+        JLabel number = new JLabel(value);
+        number.setFont(
+                new Font("Segoe UI", Font.BOLD, 30)
+        );
+        number.setForeground(accent);
+
+        JLabel detail = new JLabel(description);
+        detail.setFont(
+                new Font("Segoe UI", Font.PLAIN, 11)
+        );
+        detail.setForeground(MUTED);
+
+        middle.add(number);
+        middle.add(Box.createVerticalStrut(5));
+        middle.add(detail);
+
+        card.add(top, BorderLayout.NORTH);
+        card.add(middle, BorderLayout.CENTER);
 
         return card;
     }
 
-    private JPanel createChartCard(String title, JPanel chart) {
+    // ==========================================
+    // CHART CARDS
+    // ==========================================
 
-        JPanel card = new JPanel(new BorderLayout(10, 10));
-        card.setBackground(Color.WHITE);
-        card.setBorder(new EmptyBorder(18, 18, 18, 18));
+    private JPanel createChartCard(
+            String title,
+            String subtitle,
+            JPanel chart) {
 
-        JLabel heading = new JLabel(title);
-        heading.setFont(new Font("Arial", Font.BOLD, 16));
-        heading.setForeground(TEXT);
+        JPanel card = BlueNovaTheme.createCard(
+                new BorderLayout(12, 15)
+        );
+
+        card.setBorder(
+                new EmptyBorder(20, 20, 20, 20)
+        );
+
+        JPanel heading = new JPanel();
+        heading.setLayout(new BoxLayout(
+                heading, BoxLayout.Y_AXIS
+        ));
+        heading.setOpaque(false);
+
+        JLabel titleLabel = new JLabel(title);
+        titleLabel.setFont(
+                new Font("Segoe UI", Font.BOLD, 17)
+        );
+        titleLabel.setForeground(TEXT);
+
+        JLabel subtitleLabel = new JLabel(subtitle);
+        subtitleLabel.setFont(
+                new Font("Segoe UI", Font.PLAIN, 11)
+        );
+        subtitleLabel.setForeground(MUTED);
+
+        heading.add(titleLabel);
+        heading.add(Box.createVerticalStrut(5));
+        heading.add(subtitleLabel);
 
         card.add(heading, BorderLayout.NORTH);
         card.add(chart, BorderLayout.CENTER);
@@ -307,7 +567,49 @@ public class DashboardFrame extends JFrame {
         return card;
     }
 
-    // PIE CHART
+    // ==========================================
+    // WELCOME CARD
+    // ==========================================
+
+    private JPanel createWelcomeCard() {
+
+        JPanel card = BlueNovaTheme.createGradientPanel(
+                new Color(19, 48, 100),
+                new Color(37, 99, 235),
+                new BorderLayout()
+        );
+
+        card.setBorder(
+                new EmptyBorder(17, 22, 17, 22)
+        );
+
+        JLabel message = new JLabel(
+                "✦   Your academic workspace, all in one place."
+        );
+
+        message.setFont(
+                new Font("Segoe UI", Font.BOLD, 13)
+        );
+        message.setForeground(Color.WHITE);
+
+        JLabel brand = new JLabel("BLUE NOVA  •  SMS");
+        brand.setFont(
+                new Font("Segoe UI", Font.BOLD, 10)
+        );
+        brand.setForeground(
+                new Color(205, 225, 255)
+        );
+
+        card.add(message, BorderLayout.WEST);
+        card.add(brand, BorderLayout.EAST);
+
+        return card;
+    }
+
+    // ==========================================
+    // GRADE PIE CHART
+    // ==========================================
+
     private class GradePieChart extends JPanel {
 
         private final int[] gradeCounts = new int[6];
@@ -317,17 +619,17 @@ public class DashboardFrame extends JFrame {
         };
 
         private final Color[] colors = {
-                new Color(35, 160, 110),
-                new Color(55, 115, 230),
-                new Color(120, 100, 210),
-                new Color(235, 170, 55),
-                new Color(230, 115, 65),
-                new Color(210, 75, 85)
+                new Color(22, 163, 115),
+                new Color(37, 99, 235),
+                new Color(126, 87, 194),
+                new Color(234, 179, 55),
+                new Color(235, 125, 65),
+                new Color(215, 75, 95)
         };
 
         GradePieChart(List<Student> students) {
 
-            setBackground(Color.WHITE);
+            setOpaque(false);
 
             for (Student student : students) {
 
@@ -355,6 +657,7 @@ public class DashboardFrame extends JFrame {
             super.paintComponent(g);
 
             Graphics2D g2 = (Graphics2D) g.create();
+
             g2.setRenderingHint(
                     RenderingHints.KEY_ANTIALIASING,
                     RenderingHints.VALUE_ANTIALIAS_ON
@@ -366,17 +669,28 @@ public class DashboardFrame extends JFrame {
                 total += count;
             }
 
-            int chartSize = Math.min(155, getHeight() - 30);
-            chartSize = Math.max(90, chartSize);
+            int chartSize = Math.min(
+                    175,
+                    Math.max(95, getHeight() - 35)
+            );
 
-            int x = 15;
-            int y = Math.max(10, (getHeight() - chartSize) / 2);
+            int x = 12;
+            int y = Math.max(
+                    10,
+                    (getHeight() - chartSize) / 2
+            );
 
             if (total == 0) {
 
                 g2.setColor(MUTED);
-                g2.setFont(new Font("Arial", Font.PLAIN, 13));
-                g2.drawString("No student data available.", 20, 45);
+                g2.setFont(
+                        new Font("Segoe UI", Font.PLAIN, 13)
+                );
+
+                g2.drawString(
+                        "No student data available.",
+                        20, 45
+                );
 
             } else {
 
@@ -395,37 +709,73 @@ public class DashboardFrame extends JFrame {
                     g2.setColor(colors[i]);
 
                     g2.fillArc(
-                            x, y, chartSize, chartSize,
+                            x, y,
+                            chartSize, chartSize,
                             startAngle, angle
                     );
 
                     startAngle += angle;
                 }
+
+                // White center creates a donut chart
+                int innerSize = chartSize / 2;
+
+                g2.setColor(Color.WHITE);
+
+                g2.fillOval(
+                        x + (chartSize - innerSize) / 2,
+                        y + (chartSize - innerSize) / 2,
+                        innerSize, innerSize
+                );
+
+                // Total number in center
+                g2.setColor(TEXT);
+                g2.setFont(
+                        new Font("Segoe UI", Font.BOLD, 21)
+                );
+
+                String totalText = String.valueOf(total);
+
+                FontMetrics fm = g2.getFontMetrics();
+
+                g2.drawString(
+                        totalText,
+                        x + chartSize / 2
+                                - fm.stringWidth(totalText) / 2,
+                        y + chartSize / 2 + 6
+                );
             }
 
             // Legend
-            int legendX = chartSize + 35;
-            int legendY = Math.max(22, (getHeight() - 125) / 2);
+            int legendX = chartSize + 32;
+            int legendY = Math.max(
+                    20,
+                    (getHeight() - 130) / 2
+            );
 
-            g2.setFont(new Font("Arial", Font.PLAIN, 12));
+            g2.setFont(
+                    new Font("Segoe UI", Font.PLAIN, 12)
+            );
 
             for (int i = 0; i < grades.length; i++) {
 
                 g2.setColor(colors[i]);
+
                 g2.fillRoundRect(
-                        legendX, legendY + i * 21,
-                        12, 12, 4, 4
+                        legendX,
+                        legendY + i * 22,
+                        12, 12, 5, 5
                 );
 
                 g2.setColor(TEXT);
 
-                String legendText = grades[i] + "  (" +
-                        gradeCounts[i] + ")";
+                String legendText =
+                        grades[i] + "   (" + gradeCounts[i] + ")";
 
                 g2.drawString(
                         legendText,
-                        legendX + 20,
-                        legendY + 11 + i * 21
+                        legendX + 21,
+                        legendY + 11 + i * 22
                 );
             }
 
@@ -433,7 +783,10 @@ public class DashboardFrame extends JFrame {
         }
     }
 
-    // BAR CHART
+    // ==========================================
+    // STUDENT PERFORMANCE BAR CHART
+    // ==========================================
+
     private class PerformanceBarChart extends JPanel {
 
         private final List<Student> students;
@@ -441,7 +794,7 @@ public class DashboardFrame extends JFrame {
         PerformanceBarChart(List<Student> students) {
 
             this.students = new ArrayList<>(students);
-            setBackground(Color.WHITE);
+            setOpaque(false);
         }
 
         @Override
@@ -457,41 +810,62 @@ public class DashboardFrame extends JFrame {
             );
 
             int left = 38;
-            int top = 20;
-            int bottom = getHeight() - 45;
-            int chartHeight = Math.max(50, bottom - top);
+            int top = 25;
+            int bottom = getHeight() - 48;
+
+            int chartHeight = Math.max(
+                    50, bottom - top
+            );
+
             int chartWidth = getWidth() - left - 15;
 
-            // Horizontal grid lines and labels
-            g2.setFont(new Font("Arial", Font.PLAIN, 10));
+            // Grid lines
+            g2.setFont(
+                    new Font("Segoe UI", Font.PLAIN, 10)
+            );
 
             for (int value = 0; value <= 100; value += 20) {
 
                 int y = bottom -
-                        (int) (chartHeight * value / 100.0);
+                        (int) (
+                                chartHeight * value / 100.0
+                        );
 
-                g2.setColor(new Color(230, 234, 240));
-                g2.drawLine(left, y, left + chartWidth, y);
+                g2.setColor(
+                        new Color(230, 236, 246)
+                );
+
+                g2.drawLine(
+                        left, y,
+                        left + chartWidth, y
+                );
 
                 g2.setColor(MUTED);
-                g2.drawString(String.valueOf(value), 8, y + 4);
+
+                g2.drawString(
+                        String.valueOf(value),
+                        8, y + 4
+                );
             }
 
             if (students.isEmpty()) {
 
                 g2.setColor(MUTED);
-                g2.setFont(new Font("Arial", Font.PLAIN, 13));
+                g2.setFont(
+                        new Font("Segoe UI", Font.PLAIN, 13)
+                );
+
                 g2.drawString(
                         "No student marks available.",
-                        left + 15,
-                        top + 40
+                        left + 15, top + 40
                 );
 
                 g2.dispose();
                 return;
             }
 
-            List<Student> sorted = new ArrayList<>(students);
+            List<Student> sorted =
+                    new ArrayList<>(students);
 
             sorted.sort(
                     (a, b) -> Double.compare(
@@ -500,57 +874,80 @@ public class DashboardFrame extends JFrame {
             );
 
             int count = Math.min(6, sorted.size());
+
             int slotWidth = chartWidth / count;
-            int barWidth = Math.min(35, Math.max(12, slotWidth - 15));
+
+            int barWidth = Math.min(
+                    38,
+                    Math.max(12, slotWidth - 14)
+            );
 
             for (int i = 0; i < count; i++) {
 
                 Student student = sorted.get(i);
 
                 double marks = Math.max(
-                        0, Math.min(100, student.getMarks())
+                        0,
+                        Math.min(100, student.getMarks())
                 );
 
                 int barHeight = (int) (
                         chartHeight * marks / 100.0
                 );
 
-                int x = left + i * slotWidth +
-                        (slotWidth - barWidth) / 2;
+                int x = left + i * slotWidth
+                        + (slotWidth - barWidth) / 2;
 
                 int y = bottom - barHeight;
 
-                g2.setColor(BLUE);
+                // Gradient bar
+                g2.setPaint(new GradientPaint(
+                        x, y,
+                        new Color(96, 165, 250),
+                        x, bottom,
+                        BlueNovaTheme.BLUE_DARK
+                ));
 
                 g2.fillRoundRect(
-                        x, y, barWidth, barHeight,
-                        8, 8
+                        x, y,
+                        barWidth, barHeight,
+                        10, 10
                 );
 
+                // Marks value
                 g2.setColor(TEXT);
-                g2.setFont(new Font("Arial", Font.BOLD, 10));
+                g2.setFont(
+                        new Font("Segoe UI", Font.BOLD, 10)
+                );
 
-                String markText = String.format("%.0f", marks);
+                String markText =
+                        String.format("%.0f", marks);
+
+                FontMetrics fm = g2.getFontMetrics();
 
                 g2.drawString(
                         markText,
-                        x + barWidth / 2 - 7,
-                        Math.max(top + 10, y - 6)
+                        x + (barWidth - fm.stringWidth(markText)) / 2,
+                        Math.max(top + 12, y - 7)
                 );
 
+                // Student name
                 String name = student.getName();
 
                 if (name.length() > 8) {
                     name = name.substring(0, 8);
                 }
 
-                g2.setFont(new Font("Arial", Font.PLAIN, 9));
+                g2.setFont(
+                        new Font("Segoe UI", Font.PLAIN, 9)
+                );
+
                 g2.setColor(MUTED);
 
                 g2.drawString(
                         name,
-                        x - 4,
-                        bottom + 16
+                        x - 5,
+                        bottom + 17
                 );
             }
 
@@ -558,10 +955,18 @@ public class DashboardFrame extends JFrame {
         }
     }
 
+    // ==========================================
+    // NAVIGATION CONTENT
+    // ==========================================
+
     private void showSection(JPanel panel) {
 
         contentPanel.removeAll();
-        contentPanel.add(panel, BorderLayout.CENTER);
+
+        contentPanel.add(
+                panel,
+                BorderLayout.CENTER
+        );
 
         contentPanel.revalidate();
         contentPanel.repaint();
