@@ -1,0 +1,13 @@
+
+# Maven build output
+target/
+
+# Generated Maven file
+dependency-reduced-pom.xml
+
+# SQLite database
+*.db
+*.db-journal
+
+# Generated reports
+reports/
