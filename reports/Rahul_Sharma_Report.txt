@@ -1,0 +1,25 @@
+====================================
+       STUDENT REPORT CARD
+====================================
+
+Student ID : 401
+Name       : Rahul Sharma
+Email      : rahul@example.com
+Phone      : 9876543210
+Course     : Computer Science
+
+------------------------------------
+SUBJECT                  MARKS
+------------------------------------
+Mathematics               92.00
+Java Programming          85.00
+Digital Design            78.00
+Database Systems          88.00
+------------------------------------
+Percentage : 85.75%
+Grade      : A
+Result     : PASS
+
+====================================
+       END OF REPORT CARD
+====================================
